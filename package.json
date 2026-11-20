@@ -1,0 +1,33 @@
+{
+  "name": "autopsy",
+  "version": "0.1.0",
+  "description": "Who did you actually lose your money to? Names the wallets on the other side of a losing meme-coin trade, from CoinMarketCap's on-chain data.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "start:replay": "tsx src/server.ts --replay",
+    "autopsy": "tsx src/cli.ts",
+    "watch": "tsx src/watch.ts",
+    "census": "tsx scripts/census.ts",
+    "verify": "tsx scripts/verify.ts",
+    "rerecord": "tsx scripts/rerecord.ts",
+    "build:web": "npm --prefix web install && npm --prefix web run build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

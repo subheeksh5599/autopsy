@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.local
+.autopsy/
+*.log
+.DS_Store
+docs/PLAN.md
+docs/census/partial.json
+.vitest/
+demo/
