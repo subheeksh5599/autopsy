@@ -1,19 +1,8 @@
-import ArrowRight from "@/assets/arrow-right.svg";
-import { app, data, pct } from "@/lib/site";
+import { app } from "@/lib/site";
 
 export const Header = () => {
   return (
     <header className="sticky top-0 backdrop-blur-sm z-20">
-      <a href="#census" className="flex justify-center items-center text-white bg-black text-sm py-3 gap-3">
-        <p className="text-white/60 hidden md:block">
-          {pct(data.pulledShare)} of {data.counted} new coins had their pool emptied by the wallet that created them
-        </p>
-        <div className="inline-flex gap-1 items-center">
-          <p>See the census</p>
-          <ArrowRight className="h-4 w-4 inline-flex justify-center items-stretch" />
-        </div>
-      </a>
-
       {/* Navbar */}
       <div className="py-5">
         <div className="container">
