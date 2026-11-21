@@ -19,7 +19,14 @@ const port = Number(argv.find((a) => a.startsWith("--port="))?.split("=")[1] ?? 
 const key = process.env.CMC_API_KEY ?? "";
 const live = !!key && !argv.includes("--replay") && process.env.AUTOPSY_MODE !== "replay";
 const FIXTURES = path.join(ROOT, "fixtures");
-const WEB = path.join(ROOT, "web", "dist");
+/** The landing page (Next.js static export) at /, the dashboard (Vite) at /dashboard/. */
+const LANDING = path.join(ROOT, "landing", "out");
+const DASHBOARD = path.join(ROOT, "dashboard", "dist");
+/** Links from the earlier one-site layout, kept working. */
+const MOVED: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^\/case\/([a-z0-9-]+)\/?$/, (m) => `/dashboard/#/cases/${m[1]}`],
+  [/^\/(watch|census)\/?$/, (m) => `/dashboard/#/${m[1]}`],
+];
 
 // --- recorded cases ---------------------------------------------------------
 
@@ -182,15 +189,44 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
   return s ? (JSON.parse(s) as Record<string, unknown>) : {};
 }
 
-const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm", ".json": "application/json", ".txt": "text/plain" };
+const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm", ".json": "application/json", ".txt": "text/plain", ".ico": "image/x-icon", ".woff": "font/woff", ".jpg": "image/jpeg" };
+
+function sendFile(res: ServerResponse, file: string, status = 200) {
+  const ext = path.extname(file);
+  const immutable = file.includes(`${path.sep}assets${path.sep}`) || file.includes(`${path.sep}_next${path.sep}static${path.sep}`);
+  res.writeHead(status, { "Content-Type": TYPES[ext] ?? "application/octet-stream", "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "no-cache" });
+  createReadStream(file).pipe(res);
+}
+
+/** A file inside root, or null; never escapes root. */
+function inside(root: string, urlPath: string): string | null {
+  const file = path.join(root, path.normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[/\\])+/, ""));
+  if (!file.startsWith(root)) return null;
+  if (existsSync(file) && statSync(file).isFile()) return file;
+  const html = path.join(file, "index.html");
+  return existsSync(html) ? html : null;
+}
 
 function serveStatic(res: ServerResponse, urlPath: string) {
-  if (!existsSync(WEB)) return json(res, 404, { error: "the website is not built: run `npm run build:web`" });
-  let file = path.join(WEB, path.normalize(urlPath).replace(/^(\.\.[/\\])+/, ""));
-  if (!file.startsWith(WEB) || !existsSync(file) || statSync(file).isDirectory()) file = path.join(WEB, "index.html");
-  const ext = path.extname(file);
-  res.writeHead(200, { "Content-Type": TYPES[ext] ?? "application/octet-stream", "Cache-Control": file.includes(`${path.sep}assets${path.sep}`) ? "public, max-age=31536000, immutable" : "no-cache" });
-  createReadStream(file).pipe(res);
+  for (const [re, to] of MOVED) {
+    const m = re.exec(urlPath);
+    if (m) {
+      res.writeHead(301, { Location: to(m) });
+      return res.end();
+    }
+  }
+  if (urlPath === "/dashboard") {
+    res.writeHead(301, { Location: "/dashboard/" });
+    return res.end();
+  }
+  if (urlPath.startsWith("/dashboard/")) {
+    if (!existsSync(DASHBOARD)) return json(res, 404, { error: "the dashboard is not built: run `npm run build:web`" });
+    // Routes live in the hash, so every other path under /dashboard/ is the app itself.
+    return sendFile(res, inside(DASHBOARD, urlPath.slice("/dashboard".length)) ?? path.join(DASHBOARD, "index.html"));
+  }
+  if (!existsSync(LANDING)) return json(res, 404, { error: "the landing page is not built: run `npm run build:web`" });
+  const file = inside(LANDING, urlPath);
+  return file ? sendFile(res, file) : sendFile(res, path.join(LANDING, "404.html"), 404);
 }
 
 const server = createServer(async (req, res) => {

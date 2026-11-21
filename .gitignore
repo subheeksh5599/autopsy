@@ -8,3 +8,8 @@ docs/PLAN.md
 docs/census/partial.json
 .vitest/
 demo/
+landing/.next/
+landing/out/
+landing/src/data/
+landing/next-env.d.ts
+dashboard/dist/

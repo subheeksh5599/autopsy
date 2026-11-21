@@ -1,0 +1,27 @@
+{
+  "name": "autopsy-landing",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "data": "node scripts/data.mjs",
+    "dev": "node scripts/data.mjs && next dev -p 3190",
+    "build": "node scripts/data.mjs && next build"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "framer-motion": "^11.2.14",
+    "next": "14.2.35",
+    "react": "^18",
+    "react-dom": "^18"
+  },
+  "devDependencies": {
+    "@svgr/webpack": "^8.1.0",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "postcss": "^8",
+    "tailwind-merge": "^2.4.0",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  }
+}

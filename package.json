@@ -13,9 +13,11 @@
     "census": "tsx scripts/census.ts",
     "verify": "tsx scripts/verify.ts",
     "rerecord": "tsx scripts/rerecord.ts",
-    "build:web": "npm --prefix web install && npm --prefix web run build",
+    "build:web": "npm --prefix landing install && npm --prefix landing run build && npm --prefix dashboard install && npm --prefix dashboard run build",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "dev:landing": "npm --prefix landing run dev",
+    "dev:dashboard": "npm --prefix dashboard start"
   },
   "engines": {
     "node": ">=22.13"

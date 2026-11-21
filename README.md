@@ -32,7 +32,7 @@ YOUR LOSS  ≠  BAD LUCK  ≠  PROOF
 | Live watch over the WebSocket | Working | 3 sessions recorded at launch; a creator pull was alerted in each, replayed by `test/session.test.ts` |
 | Census of new coins | Run 20 Nov 2026, 65 coins | `docs/census/latest.json`, every coin with its evidence |
 | On-chain confirmation of every pull | 50 of 50 confirmed | `npm run verify`, output below |
-| Website (Autopsy · Watch · Census) | Working locally | `docs/screenshots/` |
+| Landing page and dashboard (Overview · Autopsy · Real cases · Live watch · Census) | Working locally | `docs/screenshots/` |
 | Chains | Solana, BNB Chain, Base | Solana and BNB Chain exercised with real cases; Base wired, not yet exercised on a real case |
 | Hosted deployment | Not deployed yet | |
 
@@ -112,6 +112,10 @@ Drop `--replay=…` and set `CMC_API_KEY` to run it on any coin and wallet from 
 
 ## Screenshots
 
+**The landing page.** What Autopsy does, with the census headline and real pulls scrolling past; every figure is built from the committed census.
+
+![Autopsy landing page](docs/screenshots/landing.webp)
+
 **An autopsy.** The ELON case: verdict, the sentence, what it cost the buyer, the price line with the creator's pull marked, and the pull transaction.
 
 ![Autopsy of a real ELON loss on BNB Chain](docs/screenshots/autopsy-elon.webp)
@@ -120,7 +124,7 @@ Drop `--replay=…` and set `CMC_API_KEY` to run it on any coin and wallet from 
 
 ![Live watch alerting on the creator's pool withdrawal](docs/screenshots/watch-hublend.webp)
 
-**The census.** 65 new coins, sortable, every pull linked and marked as confirmed on-chain.
+**The census.** 65 new coins, filterable by emptied or not, every pull linked and marked as confirmed on-chain.
 
 ![Census of 65 new coins](docs/screenshots/census.webp)
 
@@ -185,7 +189,8 @@ A buyer who lost money on a launch has three questions: who was on the other sid
 | **Census** | Reads every sampled new coin's first hours and measures how it ended | `scripts/census.ts` |
 | **Chain check** | Reads each claimed pull back from public RPC and confirms signer, success and removal | `src/verify.ts`, `scripts/verify.ts` |
 | **Record / replay** | Every CoinMarketCap answer and stream message can be recorded and replayed with no key, in order | `src/cmc.ts`, `src/stream.ts` |
-| **Website** | Autopsy, Watch and Census pages on one URL, served by the same Node process | `web/` |
+| **Landing page** | What Autopsy does, with the census numbers and real pulls, built from `docs/census/latest.json` at build time | `landing/` |
+| **Dashboard** | Overview, Autopsy, Real cases, Live watch and Census, on the same API, served at `/dashboard/` | `dashboard/` |
 
 ## Architecture
 
@@ -202,7 +207,7 @@ A buyer who lost money on a launch has three questions: who was on the other sid
                         └──▶ cluster.ts (one person? with reasons) ◀────┘
                                      │
                                      ▼
-                         verdict + sentence + evidence ──▶ server.ts ──▶ web/ (Autopsy · Watch · Census)
+                         verdict + sentence + evidence ──▶ server.ts ──▶ landing/ (/) + dashboard/ (/dashboard/)
                                      │
                          verify.ts ──┴──▶ Solana / BNB Chain public RPC: signer, success, removal
 ```
@@ -384,7 +389,8 @@ scripts/
 test/             40 tests, see below
 fixtures/         4 recorded cases, 3 recorded live sessions
 docs/             census, API feedback, screenshots
-web/              the site
+landing/          the landing page (Next.js, static export)
+dashboard/        the dashboard (Vite, React, shadcn/ui)
 ```
 
 ## Full command reference
@@ -392,8 +398,8 @@ web/              the site
 | Command | What it does |
 |---|---|
 | `npm install` | Install the engine |
-| `npm run build:web` | Install and build the site |
-| `npm start` | Server and site on http://localhost:8790 (live with a key, recorded cases without) |
+| `npm run build:web` | Install and build the landing page and the dashboard |
+| `npm start` | Landing on http://localhost:8790, dashboard on /dashboard/ (live with a key, recorded cases without) |
 | `npm run start:replay` | Same, recorded cases only, even with a key |
 | `npm run autopsy -- <solana\|bsc\|base> <token> <wallet> [--json] [--replay=dir\|--record=dir]` | One autopsy from the terminal |
 | `npm run watch -- <chain> <token> [wallet] [--minutes=N] [--record=dir\|--replay=dir]` | Live watch from the terminal |
