@@ -18,6 +18,7 @@ import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const KIND: Record<Alert["kind"], { label: string; danger: boolean }> = {
+  known_puller: { label: "Creator emptied pools before", danger: true },
   pool_pull: { label: "Liquidity pulled", danger: true },
   creator_selling: { label: "Creator selling", danger: true },
   group_selling: { label: "Linked wallets selling", danger: true },

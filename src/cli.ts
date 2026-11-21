@@ -1,4 +1,5 @@
-// npx tsx src/cli.ts <chain> <token> <wallet> [--json] [--record[=dir] | --replay[=dir]]
+// npx tsx src/cli.ts <chain> <token> <wallet> [--json] [--keyless] [--record[=dir] | --replay[=dir]]
+// With no CMC_API_KEY (or with --keyless) it runs on CoinMarketCap's keyless /public-api.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Cmc } from "./cmc.js";
@@ -8,7 +9,8 @@ import { loadEnv, modeFromArgs } from "./env.js";
 loadEnv();
 const { mode, rest } = modeFromArgs(process.argv.slice(2));
 const json = rest.includes("--json");
-const [chain, token, wallet] = rest.filter((a) => a !== "--json");
+const [chain, token, wallet] = rest.filter((a) => a !== "--json" && a !== "--keyless");
+const keyless = mode.kind !== "replay" && (rest.includes("--keyless") || process.env.CMC_KEYLESS === "1" || !process.env.CMC_API_KEY);
 if (!chain || !token || !wallet) {
   console.error("usage: npm run autopsy -- <solana|bsc|base> <token address> <wallet address> [--json]");
   process.exit(2);
@@ -16,7 +18,10 @@ if (!chain || !token || !wallet) {
 // A recording keeps the moment it was made, so a replay asks for exactly the same windows.
 const caseFile = mode.kind === "live" ? null : path.join(mode.dir, "case.json");
 const now = mode.kind === "replay" && caseFile && existsSync(caseFile) ? (JSON.parse(readFileSync(caseFile, "utf8")) as { now: number }).now : Date.now();
-const cmc = new Cmc({ key: process.env.CMC_API_KEY, mode });
+const cmc = new Cmc({ key: process.env.CMC_API_KEY, mode, keyless });
+// Every run says how it reached CoinMarketCap, so a keyed answer can never pass as a keyless one.
+console.error(mode.kind === "replay" ? `replaying the recording in ${mode.dir}: no network, no key` : keyless ? "keyless: CoinMarketCap's anonymous /public-api, no key sent (calls are spaced 2 s apart)" : "keyed: CoinMarketCap Pro API with CMC_API_KEY");
+if (!json) cmc.onCall = (c) => console.error(`  ${c.replayed ? "replay" : String(c.status)} ${c.method} ${c.path} · ${c.ms} ms${c.credits ? ` · ${c.credits} credit${c.credits === 1 ? "" : "s"}` : ""}`);
 const r = await autopsy(cmc, { platform: chain, token, wallet, now });
 if (mode.kind === "record" && caseFile) writeFileSync(caseFile, JSON.stringify({ platform: chain, token, wallet, now }, null, 2) + "\n");
 if (json) {

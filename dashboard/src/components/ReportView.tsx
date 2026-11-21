@@ -7,6 +7,7 @@ import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Price, Stat, VerdictBadge } from "@/components/bits";
 import type { Report } from "@/lib/api-types";
+import { WalletMap } from "@/components/WalletMap";
 import { addrUrl, clock, day, pct, priceText, short, txUrl, usd, usdFull } from "@/lib/format";
 
 const config = {
@@ -103,17 +104,58 @@ export function ReportView({ r }: { r: Report }) {
         </CardContent>
       </Card>
 
+      {r.creatorHistory?.length > 0 && (
+        <Card className="ring-destructive/40 bg-destructive/[0.04]">
+          <CardHeader>
+            <CardTitle className="text-destructive">This creator has done it before</CardTitle>
+            <CardDescription>
+              The wallet that created {r.token.symbol || "this coin"} emptied {r.creatorHistory.length === 1 ? "another coin's pool" : `the pools of ${r.creatorHistory.length} other coins`} in Autopsy&apos;s records. Every one is confirmed on the chain.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Coin</TableHead>
+                  <TableHead className="text-right">Put in</TableHead>
+                  <TableHead className="text-right">Took out</TableHead>
+                  <TableHead>After launch</TableHead>
+                  <TableHead>When (UTC)</TableHead>
+                  <TableHead>Pull</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {r.creatorHistory.map((p) => (
+                  <TableRow key={p.tx}>
+                    <TableCell className="font-semibold">{p.symbol}</TableCell>
+                    <TableCell className="num text-right">{usdFull(p.addedUsd)}</TableCell>
+                    <TableCell className="num text-right font-medium text-destructive">{usdFull(p.usd)}</TableCell>
+                    <TableCell className="num">{p.minutesAfterLaunch === null ? "n/a" : p.minutesAfterLaunch < 1.5 ? `${Math.round(p.minutesAfterLaunch * 60)} s` : `${Math.round(p.minutesAfterLaunch)} min`}</TableCell>
+                    <TableCell className="num text-muted-foreground">{day(p.ts)}</TableCell>
+                    <TableCell>
+                      <a className="addr inline-flex items-center gap-1" href={txUrl(p.platform, p.tx)} target="_blank" rel="noreferrer">
+                        {short(p.tx)} <ExternalLink className="size-3" />
+                      </a>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+
       {s && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Stat
             label="Put in and never got back"
             value={usdFull(Math.max(0, s.boughtUsd - s.soldUsd))}
             tone={s.boughtUsd > s.soldUsd ? "danger" : undefined}
-            sub={`bought ${usd(s.boughtUsd)}, sold ${usd(s.soldUsd)}${r.you.holdingUsd > 1 ? `, tokens left worth ${usd(r.you.holdingUsd)} at the last trade` : ""}`}
+            sub={`bought ${usd(s.boughtUsd)}, sold ${usd(s.soldUsd)}${r.you.holdingAtPriceUsd > 1 ? r.you.holdingUsd < r.you.holdingAtPriceUsd - 1 ? `; ${usd(r.you.holdingAtPriceUsd)} of tokens left, but the pools could pay ${r.you.holdingUsd < 1 ? "under $1" : usd(r.you.holdingUsd)}` : `, tokens left worth ${usd(r.you.holdingUsd)}` : ""}`}
           />
           <Stat label="Sold while you bought" value={usd(r.window.sellUsd)} sub={`by ${r.window.sellers} wallets`} />
           {pulled > 0 ? (
-            <Stat label="Pulled from the pool" value={usdFull(pulled)} tone="danger" sub={`by ${pulls.every((p) => p.byCreator) ? "the creator" : "insiders"}${r.insiderAddedUsd > 0 ? `, who had put in ${usd(r.insiderAddedUsd)}` : ""}`} />
+            <Stat label="Pulled from the pool" value={usdFull(pulled)} tone="danger" sub={`by ${pulls.every((p) => p.byCreator) ? "the creator" : "insiders"}${r.insiderAddedUsd > 0 ? `, who had put in ${usd(r.insiderAddedUsd)}` : ""} · ${r.insiderReaddedUsd > 0 ? `${usd(r.insiderReaddedUsd)} put back` : "none put back"}`} />
           ) : (
             <Stat label="Biggest linked group" value={top ? pct(top.shareOfSelling) : "none"} sub={top ? `of the selling, ${top.wallets.length} wallets` : "no wallets tied together"} />
           )}
@@ -179,6 +221,7 @@ export function ReportView({ r }: { r: Report }) {
             <CardDescription>Each wallet is listed with the evidence that ties it to the others.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
+            <WalletMap groups={r.groups} creator={r.token.creator} chain={chain} />
             {r.groups.map((g) => (
               <div key={g.id} className="rounded-lg border p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">

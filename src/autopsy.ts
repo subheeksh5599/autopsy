@@ -2,12 +2,13 @@
 // selling while that wallet was buying, whether those sellers look like one person,
 // and what they made. Every number comes from CoinMarketCap's on-chain endpoints and
 // every claim carries the swaps or links behind it.
-import { type Cmc } from "./cmc.js";
+import { CmcError, type Cmc } from "./cmc.js";
 import { CHAINS, type Chain, normAddress, sameAddress } from "./env.js";
 import { sumStats, walletStats, type WalletStats } from "./actors.js";
 import { groupWallets, type Group, type HolderFacts } from "./cluster.js";
-import { exchangeWallets, holderDetail, liquidityChanges, savedFacts, tokenInfo, topHolders, type LiquidityChange, type TokenInfo } from "./sources.js";
+import { exchangeWallets, holderDetail, liquidityList, savedFacts, tokenInfo, topHolders, type LiquidityChange, type TokenInfo } from "./sources.js";
 import { fetchSwaps, type Swap } from "./swaps.js";
+import { learnPull, pastPulls, type PastPull } from "./pullers.js";
 
 /** CoinMarketCap keeps about a week of swaps. */
 export const HISTORY_MS = 7 * 86_400_000;
@@ -22,6 +23,8 @@ export type Verdict = "PULLED" | "EXIT" | "NO_HIDDEN_SELLER" | "NOT_FOUND" | "NO
 
 /** A pool withdrawal this size or larger, after your first buy, by the creator or a linked group, is the verdict. */
 export const PULL_MIN_USD = 200;
+/** If the pulling wallets put this share of it back into the coin's pools afterwards, the liquidity moved; nobody took it. */
+export const MOVED_SHARE = 0.7;
 
 export interface GroupReport {
   id: string;
@@ -55,8 +58,13 @@ export interface Report {
   you: {
     stats: WalletStats | null;
     window: { start: number; end: number } | null;
-    /** Value of what you still hold at the current price. */
+    /**
+     * What you still hold, valued at what the coin's pools could pay for it now: at most the
+     * last price, and never more than half of what the pools hold (their quote side).
+     */
     holdingUsd: number;
+    /** What you still hold at the last traded price, before the pool cap. */
+    holdingAtPriceUsd: number;
     /** Bought minus sold minus still held: what this coin cost you. */
     lossUsd: number;
   };
@@ -64,8 +72,14 @@ export interface Report {
   groups: GroupReport[];
   /** Liquidity taken out of the pool after your first buy. */
   pulls: (LiquidityChange & { byCreator: boolean; group: string | null })[];
-  /** Liquidity the pulling wallets had added before; the rest of what they took was buyers' money. */
+  /** Liquidity the pulling wallets had added before their first pull; the rest of what they took was buyers' money. */
   insiderAddedUsd: number;
+  /** Liquidity the pulling wallets put back into the coin's pools after their first pull. */
+  insiderReaddedUsd: number;
+  /** What all the coin's pools hold now, when CoinMarketCap reports it. */
+  poolNowUsd: number | null;
+  /** Other coins whose pool this coin's creator emptied, from Autopsy's records (the census and earlier autopsies). */
+  creatorHistory: PastPull[];
   topSellers: { wallet: string; soldUsd: number; group: string | null }[];
   timeline: TimelineRow[];
   /** The coin's traded price from just before your first buy to just after the last event shown, at most 300 points. */
@@ -95,7 +109,7 @@ const REASONS: Record<string, (d: string, gapMs?: number) => string> = {
   co_sell: (d) => `sold in the same block as another member ${d} times`,
 };
 
-const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+const usd = (n: number) => (n > 0 && n < 1 ? "under $1" : `$${Math.round(n).toLocaleString("en-US")}`);
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 export interface AutopsyInput {
@@ -128,11 +142,14 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
     wallet,
     verdict,
     headline,
-    you: { stats: youStats, window: null, holdingUsd: 0, lossUsd: 0 },
+    you: { stats: youStats, window: null, holdingUsd: 0, holdingAtPriceUsd: 0, lossUsd: 0 },
     window: { sellUsd: 0, buyUsd: 0, sellers: 0, truncated: false },
     groups: [],
     pulls: [],
     insiderAddedUsd: 0,
+    insiderReaddedUsd: 0,
+    poolNowUsd: null,
+    creatorHistory: pastPulls(chain.platform, info.creator).filter((p) => !sameAddress(p.token, token)),
     topSellers: [],
     timeline: mine.swaps.map((s) => ({ ts: s.ts, who: "you", side: s.side, usd: s.usd, price: s.price, tx: s.tx })),
     prices: [],
@@ -154,11 +171,6 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
   }
   const buys = mine.swaps.filter((s) => s.side === "buy");
   if (!buys.length) return finish(base("NO_BUYS", `This wallet only sold ${info.symbol || "this coin"} in the last 7 days, so nobody could have sold to it.`));
-
-  // Your position.
-  const held = Math.max(0, (youStats?.boughtTokens ?? 0) - (youStats?.soldTokens ?? 0));
-  const holdingUsd = held * (info.priceUsd ?? 0);
-  const lossUsd = (youStats?.boughtUsd ?? 0) - (youStats?.soldUsd ?? 0) - holdingUsd;
 
   // Everything traded while you were buying.
   const win = { start: buys[0]!.ts - PAD_MS, end: buys[buys.length - 1]!.ts + PAD_MS };
@@ -182,26 +194,49 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
   const firstBlock = launch.reduce<number | null>((m, s) => (s.block !== null && (m === null || s.block < m) ? s.block : m), null);
 
   // Who funded whom: the top holders now, anything the watcher saw before, and each big seller still holding.
+  // With no key, the anonymous tier refuses holder records quickly; after the first refusal the rest are skipped.
+  let holdersRefused = false;
+  const holderCall = async <T>(f: () => Promise<T>, fallback: T): Promise<T> => {
+    if (holdersRefused) return fallback;
+    if (!cmc.keyless) return f();
+    try {
+      return await f();
+    } catch (e) {
+      if (!(e instanceof CmcError)) throw e;
+      holdersRefused = true;
+      return fallback;
+    }
+  };
   const facts = new Map<string, HolderFacts>();
   for (const [w, f] of savedFacts(chain.platform, token, cmc.cacheDir ?? undefined)) facts.set(w, f);
-  const holders = await topHolders(cmc, chain.platform, token);
+  const holders = await holderCall(() => topHolders(cmc, chain.platform, token), []);
   for (const h of holders) facts.set(h.wallet, { fundingSource: h.fundingSource ?? facts.get(h.wallet)?.fundingSource ?? null, fundingTime: h.fundingTime, tags: [...new Set([...h.tags, ...(facts.get(h.wallet)?.tags ?? [])])] });
   let exited = 0;
   for (const [w] of topSellers.slice(0, 20)) {
     if (facts.has(w)) continue;
-    const d = await holderDetail(cmc, chain.platform, token, w);
+    const d = await holderCall(() => holderDetail(cmc, chain.platform, token, w), null);
     if (d) facts.set(w, d);
-    else exited++;
+    else if (!holdersRefused) exited++;
   }
   if (exited) notes.push(`${exited} of the biggest sellers had already sold out, and CoinMarketCap keeps no funding record for wallets that hold nothing, so they could only be tied to a group through the creator or a recorded watch.`);
 
-  const liquidity = await liquidityChanges(cmc, chain.platform, token);
+  const { changes: liquidity, totalUsd: poolNowUsd, truncated: liqTruncated } = await liquidityList(cmc, chain.platform, token);
+  if (liqTruncated) notes.push("The coin has more liquidity changes than CoinMarketCap returns in one list, so only the latest 100 were read.");
+
+  // Your position. Selling into a pool can never pay more than its quote side, about half of what it holds.
+  const held = Math.max(0, (youStats?.boughtTokens ?? 0) - (youStats?.soldTokens ?? 0));
+  const holdingAtPriceUsd = held * (info.priceUsd ?? 0);
+  const holdingUsd = poolNowUsd !== null ? Math.min(holdingAtPriceUsd, poolNowUsd / 2) : holdingAtPriceUsd;
+  const lossUsd = (youStats?.boughtUsd ?? 0) - (youStats?.soldUsd ?? 0) - holdingUsd;
+  if (holdingAtPriceUsd - holdingUsd >= 1) notes.push(`Your ${usd(holdingAtPriceUsd)} of tokens at the last price can't be sold for that: the coin's pools hold ${usd(poolNowUsd ?? 0)} in total, so they are counted at ${usd(holdingUsd)}.`);
+
   const removals = liquidity.filter((l) => l.side === "remove" && l.ts >= buys[0]!.ts);
   for (const l of removals) {
     if (facts.has(l.wallet)) continue;
-    const d = await holderDetail(cmc, chain.platform, token, l.wallet);
+    const d = await holderCall(() => holderDetail(cmc, chain.platform, token, l.wallet), null);
     if (d) facts.set(l.wallet, d);
   }
+  if (holdersRefused) notes.push("Run with no API key: CoinMarketCap's anonymous tier refused holder records, so wallets were tied together only through the creator, the launch bundle and the funding records it did return. Pool pulls are read in full either way.");
   const exchanges = await exchangeWallets(cmc);
   const candidates = new Set<string>([...topSellers.map(([w]) => w), ...launch.filter((s) => s.side === "buy" && (s.block === firstBlock || s.ts - (info.firstTradeAt ?? 0) < 10_000)).map((s) => s.maker), ...holders.map((h) => h.wallet)]);
   if (info.creator) candidates.add(info.creator);
@@ -250,15 +285,21 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
     .sort((a, b) => a.ts - b.ts);
   const insiderPulls = pulls.filter((l) => l.byCreator || l.group);
   const pulledUsd = insiderPulls.reduce((n, l) => n + l.usd, 0);
-  // What the same wallets had put in: the rest of what they took out was buyers' money.
-  const insiderAdds = liquidity.filter((l) => l.side === "add" && insiderPulls.some((p) => sameAddress(p.wallet, l.wallet))).reduce((n, l) => n + l.usd, 0);
+  // What the same wallets had put in before their first pull: the rest of what they took out was buyers' money.
+  // What they put back afterwards, into any pool of the coin, means the liquidity moved instead of leaving.
+  const firstPullAt = insiderPulls[0]?.ts ?? Infinity;
+  const theirAdds = liquidity.filter((l) => l.side === "add" && insiderPulls.some((p) => sameAddress(p.wallet, l.wallet)));
+  const insiderAdds = theirAdds.filter((l) => l.ts < firstPullAt).reduce((n, l) => n + l.usd, 0);
+  const readdedUsd = theirAdds.filter((l) => l.ts > firstPullAt).reduce((n, l) => n + l.usd, 0);
   const top = reports[0];
   const isExit = !!top && top.total.realized > 0 && (top.shareOfSelling >= EXIT_SHARE || (top.hasCreator && top.shareOfSelling >= CREATOR_SHARE));
   const youAvg = youStats?.avgBuy ?? null;
 
   const mins = (ms: number) => (ms < 90_000 ? `${Math.max(1, Math.round(ms / 1000))} seconds` : ms < 5_400_000 ? `${Math.round(ms / 60_000)} minutes` : `${(ms / 3_600_000).toFixed(1)} hours`);
   let headline: string;
-  const isPull = pulledUsd >= PULL_MIN_USD;
+  const moved = pulledUsd >= PULL_MIN_USD && readdedUsd >= MOVED_SHARE * pulledUsd;
+  const isPull = pulledUsd >= PULL_MIN_USD && !moved;
+  if (moved) notes.push(`The wallets that removed ${usd(pulledUsd)} of liquidity put ${usd(readdedUsd)} back into the coin's pools afterwards, so the liquidity moved; nobody took it.`);
   if (isPull) {
     const first = insiderPulls[0]!;
     const who = insiderPulls.every((l) => l.byCreator) ? "the coin's creator" : insiderPulls.some((l) => l.byCreator) ? "the coin's creator and wallets linked to it" : "a group of linked wallets";
@@ -283,6 +324,13 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
   const r = base(isPull ? "PULLED" : isExit ? "EXIT" : "NO_HIDDEN_SELLER", headline);
   r.pulls = pulls;
   r.insiderAddedUsd = insiderAdds;
+  r.insiderReaddedUsd = readdedUsd;
+  r.poolNowUsd = poolNowUsd;
+  // A live finding is remembered, so the creator's next coin is flagged. Replays never write.
+  if (isPull && !cmc.replaying && insiderPulls[0]) {
+    const first = insiderPulls[0];
+    learnPull({ platform: chain.platform, wallet: first.wallet, token, symbol: info.symbol, usd: Math.round(pulledUsd), addedUsd: Math.round(insiderAdds), ts: first.ts, minutesAfterLaunch: info.firstTradeAt ? (first.ts - info.firstTradeAt) / 60_000 : null, tx: first.tx });
+  }
   // Price line: the trades around your buys, extended to the last insider pull when it came later.
   let priced = market.swaps;
   const lastPull = insiderPulls.reduce((m, l) => Math.max(m, l.ts), 0);
@@ -291,7 +339,7 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
   const step = Math.max(1, Math.ceil(pts.length / 300));
   r.prices = pts.filter((_, i) => i % step === 0 || i === pts.length - 1).map((s) => ({ ts: s.ts, price: s.price }));
   r.timeline = [...timeline, ...insiderPulls.map((l) => ({ ts: l.ts, who: l.group ?? "creator", side: "remove" as const, usd: l.usd, price: 0, tx: l.tx }))].sort((a, b) => a.ts - b.ts);
-  r.you = { stats: youStats, window: win, holdingUsd, lossUsd };
+  r.you = { stats: youStats, window: win, holdingUsd, holdingAtPriceUsd, lossUsd };
   r.window = { sellUsd, buyUsd, sellers: soldBy.size, truncated: market.truncated };
   r.groups = reports;
   r.topSellers = topSellers.slice(0, 15).map(([w, s]) => ({ wallet: w, soldUsd: s, group: inGroup.get(w) ?? null }));

@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import type { Mode } from "./cmc.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const DATA_DIR = path.join(ROOT, ".autopsy");
+/** Where live runs keep what they learn. Tests point it at a temporary folder. */
+export const DATA_DIR = process.env.AUTOPSY_DATA_DIR ? path.resolve(process.env.AUTOPSY_DATA_DIR) : path.join(ROOT, ".autopsy");
 
 /** Loads .env from the project root without overriding variables already set. */
 export function loadEnv(): void {

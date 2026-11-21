@@ -11,6 +11,12 @@ import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 
 export const API_BASE = "https://pro-api.coinmarketcap.com";
+/** CoinMarketCap's anonymous surface: the same paths with no key, rate-limited per IP. */
+export const KEYLESS_BASE = `${API_BASE}/public-api`;
+/** Spacing between keyless calls. */
+export const KEYLESS_SPACING_MS = 2000;
+/** Anonymous-tier throttles: 1022 "limit for anonymous access" and 1011 "hourly limit". */
+const KEYLESS_THROTTLE = new Set(["1022", "1011"]);
 
 export type Fetcher = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{ status: number; json(): Promise<unknown> }>;
 
@@ -61,6 +67,12 @@ export interface CmcOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Attempts for a busy or rate-limited answer before giving up. */
   attempts?: number;
+  /**
+   * Use CoinMarketCap's keyless /public-api surface and send no key. Swaps, token info,
+   * liquidity changes and candles answer there; holder records are throttled hard and the
+   * new-coin list and exchange wallets need a key.
+   */
+  keyless?: boolean;
 }
 
 const sorted = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== "").sort(([a], [b]) => a.localeCompare(b)));
@@ -89,11 +101,14 @@ export function isRetryable(status: number, body: unknown): boolean {
 
 export class Cmc {
   readonly calls: CallLog[] = [];
-  private readonly key: string;
+  private key: string;
   private readonly mode: Mode;
   private readonly fetcher: Fetcher;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly attempts: number;
+  readonly keyless: boolean;
+  /** Called after every call, for a live trace. */
+  onCall: ((c: CallLog) => void) | null = null;
   private last = 0;
   /** How many times each request has been made in this session, for recording and replay order. */
   private readonly seen = new Map<string, number>();
@@ -104,8 +119,10 @@ export class Cmc {
     this.fetcher = opts.fetcher ?? (fetch as unknown as Fetcher);
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     this.attempts = opts.attempts ?? 5;
+    this.keyless = opts.keyless === true;
+    if (this.keyless) this.key = "";
     if (this.mode.kind !== "live" && this.mode.kind !== "record") return;
-    if (!this.key) throw new Error("CMC_API_KEY is not set (see .env.example)");
+    if (!this.key && !this.keyless) throw new Error("CMC_API_KEY is not set (see .env.example), and keyless mode was not asked for");
     if (this.mode.kind === "record") mkdirSync(this.mode.dir, { recursive: true });
   }
 
@@ -146,25 +163,30 @@ export class Cmc {
       return this.unwrap(p, rec.status, rec.body);
     }
     const qs = method === "GET" ? new URLSearchParams(Object.entries(request).map(([k, v]) => [k, String(v)])).toString() : "";
-    const url = `${API_BASE}${p}${qs ? `?${qs}` : ""}`;
-    const headers: Record<string, string> = { "X-CMC_PRO_API_KEY": this.key, Accept: "application/json" };
+    const url = `${this.keyless ? KEYLESS_BASE : API_BASE}${p}${qs ? `?${qs}` : ""}`;
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (!this.keyless) headers["X-CMC_PRO_API_KEY"] = this.key;
     if (method === "POST") headers["Content-Type"] = "application/json";
     let status = 0;
     let body: unknown = null;
     for (let attempt = 0; attempt < this.attempts; attempt++) {
       // 600 requests a minute on Startup: each call books the next slot 110 ms after the last, so parallel callers queue instead of bursting.
-      const slot = Math.max(Date.now(), this.last + 110);
+      // The anonymous tier is shared per IP: two seconds apart.
+      const slot = Math.max(Date.now(), this.last + (this.keyless ? KEYLESS_SPACING_MS : 110));
       this.last = slot;
       if (slot > Date.now()) await this.sleep(slot - Date.now());
       const res = await this.fetcher(url, { method, headers, ...(method === "POST" ? { body: JSON.stringify(request) } : {}) });
       status = res.status;
       body = await res.json().catch(() => null);
-      if (!isRetryable(status, body)) break;
-      await this.sleep(Math.min(8000, 600 * 2 ** attempt));
+      const throttled = this.keyless && KEYLESS_THROTTLE.has(String((body as { status?: { error_code?: unknown } } | null)?.status?.error_code ?? ""));
+      if (!isRetryable(status, body) && !throttled) break;
+      if (attempt === this.attempts - 1) break;
+      // The anonymous tier wants a real pause: 15 s, 30 s, 60 s.
+      await this.sleep(throttled || (this.keyless && status === 429) ? Math.min(60_000, 15_000 * 2 ** attempt) : Math.min(8000, 600 * 2 ** attempt));
     }
     const text = JSON.stringify(body);
     if (this.key && text.includes(this.key)) throw new Error("refusing to keep an answer that contains the API key");
-    if (this.mode.kind === "record" && !isRetryable(status, body)) {
+    if (this.mode.kind === "record" && !isRetryable(status, body) && !(this.keyless && KEYLESS_THROTTLE.has(String((body as { status?: { error_code?: unknown } } | null)?.status?.error_code ?? "")))) {
       const rec: Recording = { method, path: p, request, status, recordedAt: new Date().toISOString(), body };
       writeFileSync(recordingFile(this.mode.dir, method, p, request, occurrence), gzipSync(JSON.stringify(rec)));
     }
@@ -174,7 +196,9 @@ export class Cmc {
 
   private log(method: "GET" | "POST", p: string, request: Record<string, unknown>, status: number, body: unknown, started: number, replayed: boolean) {
     const s = (body as { status?: { credit_count?: unknown } } | null)?.status;
-    this.calls.push({ method, path: p, request, status, credits: Number(s?.credit_count ?? 0) || 0, ms: Date.now() - started, at: new Date().toISOString(), replayed });
+    const c: CallLog = { method, path: p, request, status, credits: Number(s?.credit_count ?? 0) || 0, ms: Date.now() - started, at: new Date().toISOString(), replayed };
+    this.calls.push(c);
+    this.onCall?.(c);
   }
 
   private unwrap(p: string, status: number, body: unknown): unknown {

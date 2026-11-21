@@ -1,0 +1,42 @@
+$ env -u CMC_API_KEY npx tsx src/cli.ts bsc 0xac1bf2a0ea7a93ab9a1ba9c807612704fe2b1cab 0x605c1f229115c7312c286bf9eadaa39ec4b19c84
+# run 2026-11-21T08:06Z, no CMC_API_KEY in the environment
+
+keyless: CoinMarketCap's anonymous /public-api, no key sent (calls are spaced 2 s apart)
+  200 GET /v1/dex/token · 16713 ms · 1 credit
+  200 GET /v1/dex/tokens/transactions · 2035 ms · 1 credit
+  200 GET /v1/dex/tokens/transactions · 1831 ms · 1 credit
+  200 GET /v1/dex/tokens/transactions · 1952 ms · 1 credit
+  200 GET /v1/dex/tokens/transactions · 2191 ms · 1 credit
+  200 GET /v1/dex/tokens/transactions · 2203 ms · 1 credit
+  200 GET /v1/dex/tokens/transactions · 1535 ms · 1 credit
+  200 GET /v1/dex/tokens/transactions · 2032 ms · 1 credit
+  200 POST /v1/dex/holders/list · 2367 ms · 1 credit
+  200 POST /v1/dex/holders/detail · 1326 ms
+  200 POST /v1/dex/holders/detail · 2336 ms
+  200 POST /v1/dex/holders/detail · 2049 ms
+  200 POST /v1/dex/holders/detail · 2049 ms
+  200 POST /v1/dex/holders/detail · 1498 ms
+  200 POST /v1/dex/holders/detail · 2496 ms
+  200 POST /v1/dex/holders/detail · 1889 ms
+  200 POST /v1/dex/holders/detail · 2189 ms
+  200 POST /v1/dex/holders/detail · 1424 ms
+  200 POST /v1/dex/holders/detail · 18357 ms
+  200 POST /v1/dex/holders/detail · 1534 ms
+  200 POST /v1/dex/holders/detail · 2414 ms
+  200 POST /v1/dex/holders/detail · 1363 ms
+  200 POST /v1/dex/holders/detail · 2424 ms
+  200 POST /v1/dex/holders/detail · 1989 ms
+  200 GET /v1/dex/liquidity-change/list · 2018 ms · 1 credit
+  200 POST /v1/dex/holders/detail · 2186 ms
+  200 GET /v1/dex/tokens/transactions · 2170 ms · 1 credit
+
+ELON · PULLED
+You weren't unlucky, the pool was emptied. 7 minutes after your first buy, the coin's creator took $85,332 of liquidity out of the pool you were trading in, $57,460 more than it had put in. There was little left to sell into.
+
+you: bought $1,636, sold $103, holding $0, lost $1,533
+window: $10,774 sold by 15 wallets
+pool: 0xb0adb9166c5c47f7dc2d138631737443e954863b removed $85332 at 08:23:03 (creator)
+
+note: 15 of the biggest sellers had already sold out, and CoinMarketCap keeps no funding record for wallets that hold nothing, so they could only be tied to a group through the creator or a recorded watch.
+
+27 calls, 11 credits

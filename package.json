@@ -17,7 +17,11 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "dev:landing": "npm --prefix landing run dev",
-    "dev:dashboard": "npm --prefix dashboard start"
+    "dev:dashboard": "npm --prefix dashboard start",
+    "mcp": "tsx src/mcp.ts",
+    "pullers": "tsx scripts/pullers.ts",
+    "test:coverage": "vitest run --coverage",
+    "check": "tsx scripts/check.ts"
   },
   "engines": {
     "node": ">=22.13"
@@ -28,6 +32,8 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/ws": "^8.18.2",
+    "@vitest/coverage-v8": "^5.1.1",
+    "fast-check": "^4.10.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"

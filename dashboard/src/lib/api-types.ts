@@ -60,11 +60,14 @@ export interface Report {
   wallet: string;
   verdict: Verdict;
   headline: string;
-  you: { stats: WalletStats | null; window: { start: number; end: number } | null; holdingUsd: number; lossUsd: number };
+  you: { stats: WalletStats | null; window: { start: number; end: number } | null; holdingUsd: number; holdingAtPriceUsd: number; lossUsd: number };
   window: { sellUsd: number; buyUsd: number; sellers: number; truncated: boolean };
   groups: GroupReport[];
   pulls: Pull[];
   insiderAddedUsd: number;
+  insiderReaddedUsd: number;
+  poolNowUsd: number | null;
+  creatorHistory: PastPull[];
   topSellers: { wallet: string; soldUsd: number; group: string | null }[];
   timeline: { ts: number; who: string; side: "buy" | "sell" | "remove"; usd: number; price: number; tx: string }[];
   prices: { ts: number; price: number }[];
@@ -72,6 +75,19 @@ export interface Report {
   credits: number;
   ranAt: string;
   notes: string[];
+}
+
+export interface PastPull {
+  platform: string;
+  wallet: string;
+  token: string;
+  symbol: string;
+  usd: number;
+  addedUsd: number;
+  ts: number;
+  minutesAfterLaunch: number | null;
+  tx: string;
+  source: "census" | "autopsy";
 }
 
 export interface CaseSummary {
@@ -96,7 +112,7 @@ export interface Session {
 }
 
 export interface Health {
-  mode: "live" | "replay";
+  mode: "live" | "keyless" | "replay";
   chains: string[];
   cases: number;
   watches: number;
@@ -104,7 +120,7 @@ export interface Health {
 }
 
 export interface Alert {
-  kind: "group_selling" | "creator_selling" | "pool_pull" | "bundle_exit" | "you_traded";
+  kind: "group_selling" | "creator_selling" | "pool_pull" | "bundle_exit" | "you_traded" | "known_puller";
   ts: number;
   text: string;
   usd: number;

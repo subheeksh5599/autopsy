@@ -26,8 +26,8 @@ function Status() {
   if (!health) return <span className="text-xs text-muted-foreground">Connecting…</span>;
   return (
     <span className="flex items-center gap-2 text-xs text-muted-foreground">
-      <span className={`size-2 rounded-full ${health.mode === "live" ? "bg-success live-dot" : "bg-muted-foreground"}`} />
-      {health.mode === "live" ? "Live CoinMarketCap data" : "Recorded cases only (no key on the server)"}
+      <span className={`size-2 rounded-full ${health.mode === "live" ? "bg-success live-dot" : health.mode === "keyless" ? "bg-warning live-dot" : "bg-muted-foreground"}`} />
+      {health.mode === "live" ? "Live CoinMarketCap data" : health.mode === "keyless" ? "Live data, no API key (slower)" : "Recorded cases only"}
     </span>
   );
 }

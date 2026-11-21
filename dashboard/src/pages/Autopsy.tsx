@@ -115,12 +115,13 @@ export function AutopsyPage({ route }: { route: Route }) {
                 )}
               </Button>
             </div>
-            {health?.mode === "replay" && <p className="text-xs text-muted-foreground">This server has no CoinMarketCap key, so only the recorded real cases can be opened.</p>}
+            {health?.mode === "replay" && <p className="text-xs text-muted-foreground">This server runs on recorded cases only, so only the real cases above can be opened.</p>}
+            {health?.mode === "keyless" && <p className="text-xs text-muted-foreground">This server has no API key, so it reads CoinMarketCap&apos;s public tier: an autopsy takes a minute or two, one at a time.</p>}
           </form>
         </CardContent>
       </Card>
       {error && <ErrorNote>{error}</ErrorNote>}
-      {busy && <div className="py-10 text-center text-sm text-muted-foreground">Reading every trade on the coin from CoinMarketCap. A live autopsy takes about 30 seconds.</div>}
+      {busy && <div className="py-10 text-center text-sm text-muted-foreground">Reading every trade on the coin from CoinMarketCap. A live autopsy takes about {health?.mode === "keyless" ? "a minute or two without an API key" : "30 seconds"}.</div>}
       {report && <ReportView r={report} />}
     </div>
   );

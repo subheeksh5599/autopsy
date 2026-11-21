@@ -53,6 +53,26 @@ describe("real cases, replayed", () => {
     expect(r.you.stats!.soldUsd).toBe(0);
   });
 
+  it("FIONA: tokens left in the emptied pool are counted at what it can pay, so the loss is the money put in", async () => {
+    const r = await run("fiona");
+    expect(r.you.holdingAtPriceUsd).toBeGreaterThan(1500);
+    expect(r.poolNowUsd!).toBeLessThan(0.01);
+    expect(r.you.holdingUsd).toBeLessThan(0.01);
+    expect(Math.round(r.you.lossUsd)).toBe(Math.round(r.you.stats!.boughtUsd - r.you.stats!.soldUsd));
+    expect(r.notes.join(" ")).toContain("can't be sold for that");
+  });
+
+  it("SLOP on Solana: the creator emptied the pool, and had emptied another coin's six minutes before", async () => {
+    const r = await run("slop");
+    expect(r.verdict).toBe("PULLED");
+    expect(r.headline).toContain("the coin's creator took $42,899");
+    expect(r.insiderReaddedUsd).toBe(0);
+    expect(r.creatorHistory.map((p) => p.symbol)).toEqual(["Artificial"]);
+    const gapMin = (r.pulls.find((p) => p.byCreator)!.ts - r.creatorHistory[0]!.ts) / 60_000;
+    expect(gapMin).toBeGreaterThan(5);
+    expect(gapMin).toBeLessThan(8);
+  });
+
   it("a wallet with no trades on the coin is told so, not given a story", async () => {
     const dir = path.join(ROOT, "fixtures", "dot");
     const c = JSON.parse(readFileSync(path.join(dir, "case.json"), "utf8"));

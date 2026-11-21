@@ -144,3 +144,25 @@ describe("live alerts", () => {
     expect(g.balances[A]).toBe(1234);
   });
 });
+
+describe("a creator with a record", () => {
+  it("warns before anything trades when the coin's creator has emptied pools before", async () => {
+    const registry = (await import("../src/pullers.js")).pastPulls;
+    const serial = "B4FdybSLQhrNhHGwDkza4uwxWgXS7x1AzN47AumAzaTW";
+    expect(registry("solana", serial).length).toBe(2);
+    const src = new FakeSource();
+    const w = new Watcher(new Cmc({ mode: { kind: "replay", dir: "/nonexistent" } }), src, { platform: "solana", token: TOKEN, alertUsd: 500, now: () => T0 });
+    const alerts: Alert[] = [];
+    w.on("alert", (a: Alert) => alerts.push(a));
+    const d = discovery();
+    d.token = { ...d.token, creator: serial };
+    await w.start(d);
+    expect(alerts[0]!.kind).toBe("known_puller");
+    expect(alerts[0]!.text).toMatch(/^This coin's creator has emptied 2 pools before: \$[\d,]+ out of ZOL, PLEB/);
+  });
+
+  it("stays quiet for a creator with no record", async () => {
+    const { alerts } = await setup();
+    expect(alerts.filter((a) => a.kind === "known_puller")).toEqual([]);
+  });
+});

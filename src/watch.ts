@@ -8,6 +8,7 @@ import { Cmc } from "./cmc.js";
 import { loadEnv, modeFromArgs } from "./env.js";
 import { Playback, Stream, streamFile, type Source } from "./stream.js";
 import { Watcher } from "./watcher.js";
+import { notifier } from "./notify.js";
 
 loadEnv();
 const { mode, rest } = modeFromArgs(process.argv.slice(2));
@@ -29,7 +30,13 @@ const cmc = new Cmc({ key: process.env.CMC_API_KEY, mode });
 const source: Source = mode.kind === "replay" ? new Playback(streamFile(dir!)!, 0) : new Stream(process.env.CMC_API_KEY!, mode.kind === "record" ? { record: path.join(dir!, "stream.jsonl") } : {});
 if (mode.kind === "record") writeFileSync(path.join(dir!, "watch.json"), JSON.stringify({ platform, token, you, now }, null, 2) + "\n");
 const w = new Watcher(cmc, source, { platform, token, you, now: mode.kind === "replay" ? () => now : undefined, discoverAt: now });
-w.on("alert", (a) => console.log(`[${new Date(a.ts).toISOString().slice(11, 19)}] ${a.kind}: ${a.text}`));
+const notify = notifier();
+if (notify.targets.length) console.log(`warnings also go to: ${notify.targets.join(", ")}`);
+w.on("alert", (a) => {
+  console.log(`[${new Date(a.ts).toISOString().slice(11, 19)}] ${a.kind}: ${a.text}`);
+  // Replays print only; a recording never messages anyone.
+  if (mode.kind !== "replay") void notify.send(a, w.snapshot());
+});
 w.on("error", (e: Error) => console.error(`error: ${e.message}`));
 const s = await w.start();
 console.log(`watching ${s.token.symbol} on ${s.chain.name}: ${s.groups.length} linked groups, ${s.groups.reduce((n, g) => n + g.wallets.length, 0)} wallets`);

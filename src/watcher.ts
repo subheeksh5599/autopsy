@@ -12,8 +12,11 @@ import { DATA_DIR, sameAddress } from "./env.js";
 import { liquidityChanges, saveFacts, topHolders } from "./sources.js";
 import type { Push, Source, StreamStats } from "./stream.js";
 import { fetchSwaps, normalize, type Swap } from "./swaps.js";
+import { pastPulls } from "./pullers.js";
 
-export type AlertKind = "group_selling" | "creator_selling" | "pool_pull" | "bundle_exit" | "you_traded";
+const ago = (ms: number) => (ms < 3_600_000 ? `${Math.max(1, Math.round(ms / 60_000))} min` : ms < 172_800_000 ? `${Math.round(ms / 3_600_000)} h` : `${Math.round(ms / 86_400_000)} days`);
+
+export type AlertKind = "group_selling" | "creator_selling" | "pool_pull" | "bundle_exit" | "you_traded" | "known_puller";
 
 export interface Alert {
   kind: AlertKind;
@@ -121,6 +124,13 @@ export class Watcher extends EventEmitter {
   async start(preset?: Discovery): Promise<Snapshot> {
     this.d = preset ?? (await discover(this.cmc, this.opts.platform, this.opts.token, { now: this.opts.discoverAt ?? this.now() }));
     this.adopt(this.d.groups);
+    // Before anything trades: has this coin's creator emptied a pool before?
+    const past = pastPulls(this.d.chain.platform, this.d.token.creator).filter((p) => !sameAddress(p.token, this.d.token.address));
+    if (past.length) {
+      const last = past[past.length - 1]!;
+      const total = past.reduce((n, p) => n + p.usd, 0);
+      this.alert({ kind: "known_puller", ts: this.now(), text: `This coin's creator has emptied ${past.length === 1 ? "a pool" : `${past.length} pools`} before: ${usd(total)} out of ${past.map((p) => p.symbol).join(", ")}, the last one ${ago(this.now() - last.ts)} ago.`, usd: total, group: null, wallets: [this.d.token.creator!], tx: last.tx });
+    }
     for (const s of this.d.recent) this.addSwap(s, false);
     for (const l of this.d.liquidity) if (l.side === "remove") this.seenRemovals.add(l.tx || `${l.wallet}:${l.ts}`);
     const pid = this.d.chain.platformId;

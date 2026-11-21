@@ -12,12 +12,20 @@ import { autopsy, InputError, type Report } from "./autopsy.js";
 import { CHAINS, ROOT, loadEnv } from "./env.js";
 import { Playback, Stream, streamFile } from "./stream.js";
 import { Watcher, type Snapshot } from "./watcher.js";
+import { notifier } from "./notify.js";
 
 loadEnv();
 const argv = process.argv.slice(2);
 const port = Number(argv.find((a) => a.startsWith("--port="))?.split("=")[1] ?? process.env.PORT ?? 8790);
-const key = process.env.CMC_API_KEY ?? "";
-const live = !!key && !argv.includes("--replay") && process.env.AUTOPSY_MODE !== "replay";
+const forceKeyless = process.env.CMC_KEYLESS === "1";
+const key = forceKeyless ? "" : (process.env.CMC_API_KEY ?? "");
+const replayOnly = argv.includes("--replay") || process.env.AUTOPSY_MODE === "replay";
+/** With a key: everything live. Without one: live autopsies over CoinMarketCap's keyless tier, recorded watches. */
+const live = !!key && !replayOnly;
+const keylessLive = !key && !replayOnly;
+const MODE: "live" | "keyless" | "replay" = live ? "live" : keylessLive ? "keyless" : "replay";
+/** Answers that mean the key cannot make this call (plan limits, a reverted or invalid key): retry it keyless. */
+const PLAN_CODES = new Set(["1001", "1002", "1005", "1006", "1013"]);
 const FIXTURES = path.join(ROOT, "fixtures");
 /** The landing page (Next.js static export) at /, the dashboard (Vite) at /dashboard/. */
 const LANDING = path.join(ROOT, "landing", "out");
@@ -65,6 +73,32 @@ function limited(ip: string): boolean {
   return list.length > PER_MINUTE;
 }
 
+/** The anonymous tier is shared per IP, so keyless autopsies run one at a time. */
+let keylessQueue: Promise<unknown> = Promise.resolve();
+function keylessAutopsy(q: { platform: string; token: string; wallet: string }): Promise<Report> {
+  const run = keylessQueue.then(() => autopsy(new Cmc({ keyless: true }), q));
+  keylessQueue = run.catch(() => undefined);
+  return run;
+}
+
+async function liveAutopsy(q: { platform: string; token: string; wallet: string }): Promise<Report> {
+  if (!live) return keylessAutopsy(q);
+  const cmc = new Cmc({ key });
+  try {
+    const report = await autopsy(cmc, q);
+    creditsLive += cmc.creditsUsed;
+    return report;
+  } catch (e) {
+    // The key cannot make this call any more (a plan that reverted, a revoked key): the keyless tier can.
+    if (e instanceof CmcError && PLAN_CODES.has(e.code)) {
+      const r = await keylessAutopsy(q);
+      r.notes.unshift(`The API key was refused (${e.message}), so this ran on CoinMarketCap's keyless tier instead.`);
+      return r;
+    }
+    throw e;
+  }
+}
+
 // --- live watches --------------------------------------------------------------
 
 interface WatchEntry {
@@ -76,6 +110,8 @@ interface WatchEntry {
 }
 const watches = new Map<string, WatchEntry>();
 const MAX_WATCHES = 3;
+/** Live watches also post warnings to Telegram or a webhook when those are configured. */
+const notify = notifier();
 const IDLE_MS = 5 * 60_000;
 setInterval(() => {
   for (const [id, w] of watches) {
@@ -117,6 +153,7 @@ function wire(entry: WatchEntry) {
   });
   entry.watcher.on("alert", (a) => {
     for (const c of entry.clients) sse(c, "alert", a);
+    if (!entry.replay) void notify.send(a, entry.watcher.snapshot());
   });
   entry.watcher.on("budget", (spent: number) => {
     for (const c of entry.clients) sse(c, "ended", { reason: `This watch stopped at its credit cap after spending ${spent.toFixed(0)} credits.` });
@@ -234,7 +271,7 @@ const server = createServer(async (req, res) => {
   const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").split(",")[0]!.trim();
   try {
     if (url.pathname === "/api/health") {
-      return json(res, 200, { mode: live ? "live" : "replay", chains: Object.keys(CHAINS), cases: cases.size, sessions: sessions.length, watches: watches.size, creditsUsed: creditsLive });
+      return json(res, 200, { mode: MODE, chains: Object.keys(CHAINS), cases: cases.size, sessions: sessions.length, watches: watches.size, creditsUsed: creditsLive });
     }
     if (url.pathname === "/api/cases") {
       return json(res, 200, [...cases.entries()].map(([id, c]) => ({ id, chain: c.report.chain, token: c.report.token, wallet: c.file.wallet, verdict: c.report.verdict, headline: c.report.headline, lossUsd: c.report.you.lossUsd, ranAt: c.report.ranAt })));
@@ -249,17 +286,15 @@ const server = createServer(async (req, res) => {
       const token = (url.searchParams.get("token") ?? "").trim();
       const wallet = (url.searchParams.get("wallet") ?? "").trim();
       const recorded = [...cases.values()].find((c) => c.file.platform === chain && c.file.token === token && c.file.wallet === wallet);
-      if (!live) {
+      if (MODE === "replay") {
         if (recorded) return json(res, 200, recorded.report);
-        return json(res, 503, { error: "This server runs without a CoinMarketCap key, so it can only show the recorded cases." });
+        return json(res, 503, { error: "This server runs on recorded cases only, so it can only show those." });
       }
       const k = `${chain}:${token}:${wallet}`;
       const hit = cache.get(k);
       if (hit && Date.now() - hit.at < CACHE_MS) return json(res, 200, hit.report);
       if (limited(ip)) return json(res, 429, { error: "Too many autopsies from this address in the last minute. Try again shortly." });
-      const cmc = new Cmc({ key });
-      const report = await autopsy(cmc, { platform: chain, token, wallet });
-      creditsLive += cmc.creditsUsed;
+      const report = await liveAutopsy({ platform: chain, token, wallet });
       cache.set(k, { at: Date.now(), report });
       return json(res, 200, report);
     }
@@ -307,4 +342,4 @@ const server = createServer(async (req, res) => {
 
 await loadCases();
 await loadSessions();
-server.listen(port, () => console.log(`autopsy on http://localhost:${port} · ${live ? "live" : "replay only"} · ${cases.size} recorded cases`));
+server.listen(port, () => console.log(`autopsy on http://localhost:${port} · ${MODE === "live" ? "live" : MODE === "keyless" ? "keyless (no key: live autopsies on the public tier, recorded watches)" : "recorded cases only"} · ${cases.size} recorded cases`));

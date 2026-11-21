@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import path from "node:path";
 import type { Cmc } from "./cmc.js";
 import type { HolderFacts } from "./cluster.js";
-import { DATA_DIR } from "./env.js";
+import { DATA_DIR, ROOT } from "./env.js";
 
 export interface TokenInfo {
   address: string;
@@ -113,10 +113,14 @@ export function savedFacts(platform: string, token: string, dir = DATA_DIR): Map
 /** The largest exchanges by CoinMarketCap id. Their wallets fund strangers, so they never link anyone. */
 export const EXCHANGE_IDS = [270, 89, 294, 521, 24, 311, 302, 513, 544, 102];
 const EXCHANGE_FILE = path.join(DATA_DIR, "exchange-wallets.json");
+/** A committed copy of the exchange wallets, for runs with no key. */
+export const EXCHANGE_SNAPSHOT = path.join(ROOT, "data", "exchange-wallets.json");
 const DAY = 86_400_000;
 
 /** Exchange wallet addresses from CoinMarketCap's proof-of-reserves endpoint, cached for a day. */
 export async function exchangeWallets(cmc: Cmc, now = Date.now()): Promise<Set<string>> {
+  // The exchange endpoint needs a key; without one, the committed snapshot of the same answer stands in.
+  if (cmc.keyless && cmc.cacheDir === null) return new Set((JSON.parse(readFileSync(EXCHANGE_SNAPSHOT, "utf8")) as { wallets: string[] }).wallets);
   // Recording and replay always go through the API so the recording holds every answer.
   const cached = cmc.cacheDir === null;
   if (cached && existsSync(EXCHANGE_FILE)) {
@@ -155,8 +159,21 @@ export interface LiquidityChange {
 
 /** Liquidity added to and removed from the coin's pools, newest first. */
 export async function liquidityChanges(cmc: Cmc, platform: string, token: string): Promise<LiquidityChange[]> {
-  const d = (await cmc.get("/v1/dex/liquidity-change/list", { platform, address: token, limit: 100 })) as { lcs?: Record<string, unknown>[] } | null;
-  return (d?.lcs ?? [])
+  return (await liquidityList(cmc, platform, token)).changes;
+}
+
+/** Every liquidity change on the coin's pools (newest first), plus what all its pools hold now. One call. */
+export async function liquidityList(cmc: Cmc, platform: string, token: string): Promise<{ changes: LiquidityChange[]; totalUsd: number | null; truncated: boolean }> {
+  const d = (await cmc.get("/v1/dex/liquidity-change/list", { platform, address: token, limit: LIQUIDITY_LIMIT })) as { lcs?: Record<string, unknown>[]; tlu?: unknown } | null;
+  const rows = d?.lcs ?? [];
+  return { changes: parseLiquidity(rows), totalUsd: num(d?.tlu), truncated: rows.length >= LIQUIDITY_LIMIT };
+}
+
+/** The most rows the liquidity list returns in one call. */
+export const LIQUIDITY_LIMIT = 100;
+
+function parseLiquidity(rows: Record<string, unknown>[]): LiquidityChange[] {
+  return rows
     .map((x) => {
       const tp = str(x.tp);
       const wallet = str(x.m);

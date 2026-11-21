@@ -97,7 +97,7 @@ export function OverviewPage() {
 
       {health && (
         <p className="num text-xs text-muted-foreground">
-          Server: {health.mode === "live" ? "live" : "recorded only"} · {health.chains.join(", ")} · {health.creditsUsed} credits used since it started
+          Server: {health.mode === "live" ? "live" : health.mode === "keyless" ? "live, no API key" : "recorded only"} · {health.chains.join(", ")} · {health.creditsUsed} credits used since it started
         </p>
       )}
     </div>

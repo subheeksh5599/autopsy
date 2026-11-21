@@ -26,11 +26,13 @@ const RPC: Record<string, string> = {
   base: process.env.BASE_RPC_URL ?? "https://mainnet.base.org",
 };
 
-async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T> {
+type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ status: number; json(): Promise<unknown> }>;
+
+async function rpc<T>(url: string, method: string, params: unknown[], f: Fetch = fetch as unknown as Fetch, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms))): Promise<T> {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+    const r = await f(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
     if (r.status === 429) {
-      await new Promise((ok) => setTimeout(ok, 1500 * (attempt + 1)));
+      await wait(1500 * (attempt + 1));
       continue;
     }
     const j = (await r.json()) as { result?: T; error?: { message: string } };
@@ -42,14 +44,15 @@ async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T
 
 const REMOVE = /remove|withdraw|decrease|burn/i;
 
-export async function checkPull(platform: string, tx: string, wallet: string): Promise<PullCheck> {
+/** `f` and `wait` are the network and the clock; tests pass their own. */
+export async function checkPull(platform: string, tx: string, wallet: string, f?: Fetch, wait?: (ms: number) => Promise<void>): Promise<PullCheck> {
   const url = RPC[platform];
   const base: PullCheck = { tx, wallet, signedByWallet: false, succeeded: false, instructions: [], removesLiquidity: false, evidence: null, nativeReceived: null, rpc: url ?? "" };
   if (!url) return { ...base, error: `no RPC for ${platform}` };
   try {
     if (platform === "solana") {
       type Tx = { meta: { err: unknown; logMessages: string[]; preBalances: number[]; postBalances: number[] }; transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[] } } } | null;
-      const t = await rpc<Tx>(url, "getTransaction", [tx, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }]);
+      const t = await rpc<Tx>(url, "getTransaction", [tx, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }], f, wait);
       if (!t) return { ...base, error: "transaction not found" };
       const keys = t.transaction.message.accountKeys;
       const i = keys.findIndex((k) => k.pubkey === wallet);
@@ -66,8 +69,8 @@ export async function checkPull(platform: string, tx: string, wallet: string): P
     }
     type EvmTx = { from: string; input: string; blockNumber: string } | null;
     type Receipt = { status: string; logs: { topics: string[] }[] } | null;
-    const t = await rpc<EvmTx>(url, "eth_getTransactionByHash", [tx]);
-    const rc = await rpc<Receipt>(url, "eth_getTransactionReceipt", [tx]);
+    const t = await rpc<EvmTx>(url, "eth_getTransactionByHash", [tx], f, wait);
+    const rc = await rpc<Receipt>(url, "eth_getTransactionReceipt", [tx], f, wait);
     if (!t || !rc) return { ...base, error: "transaction not found" };
     // Burn (Uniswap v2), DecreaseLiquidity (v3 position manager), Collect: the common removal events.
     const REMOVAL_TOPICS: Record<string, string> = {

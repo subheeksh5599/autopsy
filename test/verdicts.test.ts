@@ -37,7 +37,8 @@ function market(groupSellsUsd: number) {
   ];
 }
 
-function fakeApi(rows: ReturnType<typeof market>): Fetcher {
+type Liq = { lcs: Record<string, unknown>[]; tlu?: number };
+function fakeApi(rows: ReturnType<typeof market>, liq: Liq = { lcs: [] }): Fetcher {
   return async (url) => {
     const u = new URL(url);
     const ok = (data: unknown) => ({ status: 200, json: async () => ({ status: { error_code: 0, credit_count: 1 }, data }) });
@@ -51,13 +52,17 @@ function fakeApi(rows: ReturnType<typeof market>): Fetcher {
     }
     if (u.pathname === "/v1/dex/holders/list") return ok({ holders: GROUP.map((w, i) => ({ walletAddress: w, fundingSource: FUNDER, fundingTime: String((NOW - 30 * 24 * H) / 1000 + i * 600), tags: "{}" })) });
     if (u.pathname === "/v1/dex/holders/detail") return ok({});
-    if (u.pathname === "/v1/dex/liquidity-change/list") return ok({ lcs: [] });
+    if (u.pathname === "/v1/dex/liquidity-change/list") return ok(liq);
     if (u.pathname === "/v1/exchange/assets") return ok([]);
     return { status: 404, json: async () => ({ status: { error_code: 404, error_message: "not in fake" } }) };
   };
 }
 
-const run = (groupSellsUsd: number) => autopsy(new Cmc({ key: "test-key-0000", fetcher: fakeApi(market(groupSellsUsd)), sleep: async () => {} }), { platform: "solana", token: TOKEN, wallet: YOU, now: NOW });
+const run = (groupSellsUsd: number, liq?: Liq) => autopsy(new Cmc({ key: "test-key-0000", fetcher: fakeApi(market(groupSellsUsd), liq), sleep: async () => {} }), { platform: "solana", token: TOKEN, wallet: YOU, now: NOW });
+
+const CREATOR = "Creator11111111111111111111111111111111111";
+/** A liquidity row in the list's own format; tu is negative for a removal. */
+const lc = (side: "add" | "remove", usdAmount: number, ts: number, pool = "PoolA") => ({ ts: String(ts), tp: side, m: CREATOR, tu: side === "remove" ? -usdAmount : usdAmount, en: "Test DEX", f: pool, txn: `lc-${side}-${ts}-${pool}`, h: "1" });
 
 describe("the exit verdict (synthetic market)", () => {
   it("names a group funded in one sitting that sold most of what was sold while you bought", async () => {
@@ -80,5 +85,50 @@ describe("the exit verdict (synthetic market)", () => {
   it("puts your buys and the group's sells on one timeline, in order", async () => {
     const r = await run(3000);
     expect(r.timeline.map((t) => (t.who === "you" ? "you" : "group"))).toEqual(["you", "group", "you", "group", "you", "group"]);
+  });
+});
+
+describe("pool pulls (synthetic market)", () => {
+  const t = NOW - 2 * H;
+
+  it("calls it emptied when the creator takes the liquidity out and does not put it back", async () => {
+    const r = await run(150, { lcs: [lc("add", 2000, t - 3 * H), lc("remove", 9000, t + 45_000)], tlu: 3 });
+    expect(r.verdict).toBe("PULLED");
+    expect(r.insiderAddedUsd).toBe(2000);
+    expect(r.insiderReaddedUsd).toBe(0);
+    expect(r.headline).toContain("$7,000 more than it had put in");
+  });
+
+  it("does not call it emptied when the same wallet puts most of it back into another pool of the coin", async () => {
+    const r = await run(150, { lcs: [lc("add", 2000, t - 3 * H), lc("remove", 9000, t + 45_000), lc("add", 8500, t + 45_000 + 130_000, "PoolB")], tlu: 9000 });
+    expect(r.verdict).not.toBe("PULLED");
+    expect(r.insiderReaddedUsd).toBe(8500);
+    expect(r.notes.join(" ")).toContain("so the liquidity moved; nobody took it");
+  });
+
+  it("still calls it emptied when only a sliver comes back", async () => {
+    const r = await run(150, { lcs: [lc("remove", 9000, t + 45_000), lc("add", 500, t + 3 * 60_000)], tlu: 600 });
+    expect(r.verdict).toBe("PULLED");
+    expect(r.insiderReaddedUsd).toBe(500);
+  });
+
+  it("counts adds before the first pull as put in, and adds after it as put back, never both", async () => {
+    const r = await run(150, { lcs: [lc("add", 1000, t - H), lc("remove", 5000, t + 45_000), lc("add", 300, t + 60 * 60_000)], tlu: 400 });
+    expect(r.insiderAddedUsd + r.insiderReaddedUsd).toBe(1300);
+    expect(r.insiderAddedUsd).toBe(1000);
+  });
+
+  it("values tokens left in an emptied pool at what the pool could pay, not at the last price", async () => {
+    const r = await run(150, { lcs: [lc("remove", 9000, t + 45_000)], tlu: 0.0004 });
+    expect(r.you.holdingAtPriceUsd).toBeGreaterThan(100);
+    expect(r.you.holdingUsd).toBeLessThanOrEqual(0.0002);
+    // You put in $1,000 and sold nothing: almost all of it is gone.
+    expect(r.you.lossUsd).toBeGreaterThan(999);
+    expect(r.notes.join(" ")).toMatch(/can't be sold for that: the coin's pools hold under \$1 in total/);
+  });
+
+  it("leaves the holding at the last price when the pools are deep", async () => {
+    const r = await run(150, { lcs: [], tlu: 5_000_000 });
+    expect(r.you.holdingUsd).toBe(r.you.holdingAtPriceUsd);
   });
 });

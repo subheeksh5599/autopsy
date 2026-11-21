@@ -1,5 +1,7 @@
 name: ci
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   engine:
     runs-on: ubuntu-latest
@@ -9,14 +11,29 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
-      # Replays every recorded case and live session with no key; the chain check needs no key either but is skipped to keep CI off public RPC limits.
+      # Unit, property, replay, MCP and server tests, with the coverage gate in vitest.config.ts.
+      - run: npm run test:coverage
+      # Replays every recorded case and live session with no key; the chain check is skipped to keep CI off public RPC limits.
       - run: npx tsx scripts/verify.ts --no-chain
-  web:
+      # The numbers the README and JUDGE.md state must be the ones the repository holds.
+      - run: npm run check
+  site:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm --prefix web ci
-      - run: npm --prefix web run build
+      - run: npm --prefix landing ci
+      - run: npm --prefix landing run build
+      - run: npm --prefix dashboard ci
+      - run: npm --prefix dashboard run build
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      # Every commit, not only the last: a key committed and then deleted is still a leaked key.
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_SUMMARY: true

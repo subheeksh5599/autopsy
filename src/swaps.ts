@@ -90,8 +90,12 @@ export interface SwapPage {
   pages: number;
 }
 
+/** CoinMarketCap keeps about a week of swaps. */
+const WEEK_MS = 7 * 86_400_000;
+
 /** Reads every swap in the window, oldest first, following CoinMarketCap's own cursor. */
 export async function fetchSwaps(cmc: Cmc, q: SwapQuery): Promise<SwapPage> {
+  if (cmc.keyless && (q.start !== undefined || q.end !== undefined)) return walkSwaps(cmc, q);
   const maxPages = q.maxPages ?? 40;
   const out = new Map<string, Swap>();
   let cursor: string | undefined;
@@ -116,4 +120,40 @@ export async function fetchSwaps(cmc: Cmc, q: SwapQuery): Promise<SwapPage> {
     if (rows.length < 100 || !cursor) return { swaps: [...out.values()].sort((a, b) => a.ts - b.ts), truncated: false, pages: pages + 1 };
   }
   return { swaps: [...out.values()].sort((a, b) => a.ts - b.ts), truncated: true, pages };
+}
+
+/**
+ * The keyless surface refuses startTime and endTime ("historical data access", 1013) but
+ * pages with the cursor in either order. So walk from whichever end of the readable week is
+ * nearer the window, and keep only the swaps inside it.
+ */
+async function walkSwaps(cmc: Cmc, q: SwapQuery, now = Date.now()): Promise<SwapPage> {
+  const start = q.start ?? now - WEEK_MS;
+  const end = q.end ?? now;
+  const asc = start - (now - WEEK_MS) <= now - end;
+  // Walking to the window costs pages a dated query would not, so allow for them.
+  const maxPages = (q.maxPages ?? 40) * 3;
+  const out = new Map<string, Swap>();
+  let cursor: string | undefined;
+  for (let pages = 0; pages < maxPages; pages++) {
+    const data = (await cmc.get("/v1/dex/tokens/transactions", {
+      platform: q.platform,
+      address: q.token,
+      limit: 100,
+      sortType: asc ? "asc" : "desc",
+      maker: q.makers?.length ? q.makers.join(",") : undefined,
+      lastId: cursor,
+    })) as { swaps?: Raw[]; lastId?: string } | null;
+    const rows = data?.swaps ?? [];
+    let past = false;
+    for (const r of rows) {
+      const s = normalize(r, q.token);
+      if (!s) continue;
+      if (s.ts >= start && s.ts <= end) out.set(s.id, s);
+      if (asc ? s.ts > end : s.ts < start) past = true;
+    }
+    cursor = data?.lastId;
+    if (past || rows.length < 100 || !cursor) return { swaps: [...out.values()].sort((a, b) => a.ts - b.ts), truncated: false, pages: pages + 1 };
+  }
+  return { swaps: [...out.values()].sort((a, b) => a.ts - b.ts), truncated: true, pages: maxPages };
 }
