@@ -107,9 +107,19 @@ export function ReportView({ r }: { r: Report }) {
       {r.creatorHistory?.length > 0 && (
         <Card className="ring-destructive/40 bg-destructive/[0.04]">
           <CardHeader>
-            <CardTitle className="text-destructive">This creator has done it before</CardTitle>
+            <CardTitle className="text-destructive">{r.creatorHistory.some((p) => p.via !== "funder") ? "This creator has done it before" : "Whoever funded this creator has done it before"}</CardTitle>
             <CardDescription>
-              The wallet that created {r.token.symbol || "this coin"} emptied {r.creatorHistory.length === 1 ? "another coin's pool" : `the pools of ${r.creatorHistory.length} other coins`} in Autopsy&apos;s records. Every one is confirmed on the chain.
+              {(() => {
+                const own = r.creatorHistory.filter((p) => p.via !== "funder").length;
+                const kin = r.creatorHistory.length - own;
+                const funder = r.creatorHistory.find((p) => p.via === "funder")?.funder;
+                const n = (k: number) => (k === 1 ? "another coin's pool" : `the pools of ${k} other coins`);
+                return [
+                  own ? `The wallet that created ${r.token.symbol || "this coin"} emptied ${n(own)}.` : "",
+                  kin ? `The wallet that funded it${funder ? ` (${short(funder)})` : ""} also set up the creators who emptied ${n(kin)}: a new wallet for every coin is still one operator.` : "",
+                  "Every one is confirmed on the chain.",
+                ].filter(Boolean).join(" ");
+              })()}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -127,7 +137,10 @@ export function ReportView({ r }: { r: Report }) {
               <TableBody>
                 {r.creatorHistory.map((p) => (
                   <TableRow key={p.tx}>
-                    <TableCell className="font-semibold">{p.symbol}</TableCell>
+                    <TableCell className="font-semibold">
+                      {p.symbol}
+                      {p.via === "funder" && <span className="ml-2 text-xs font-normal text-muted-foreground">same funder</span>}
+                    </TableCell>
                     <TableCell className="num text-right">{usdFull(p.addedUsd)}</TableCell>
                     <TableCell className="num text-right font-medium text-destructive">{usdFull(p.usd)}</TableCell>
                     <TableCell className="num">{p.minutesAfterLaunch === null ? "n/a" : p.minutesAfterLaunch < 1.5 ? `${Math.round(p.minutesAfterLaunch * 60)} s` : `${Math.round(p.minutesAfterLaunch)} min`}</TableCell>

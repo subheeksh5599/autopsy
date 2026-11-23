@@ -33,7 +33,8 @@ if (json) {
   for (const p of r.creatorHistory) {
     const mins = ownPull === null ? 0 : Math.round((ownPull - p.ts) / 60_000);
     const when = mins > 0 ? `${mins < 120 ? `${mins} min` : `${Math.round(mins / 60)} h`} before this pull` : `on ${new Date(p.ts).toISOString().slice(0, 16).replace("T", " ")} UTC`;
-    console.log(`creator's record: it also emptied ${p.symbol} (${u(p.usd)} out, ${u(p.addedUsd)} put in) ${when} · ${p.tx}`);
+    const who = p.via === "creator" ? "it also emptied" : `another creator set up by its funder ${p.funder!.slice(0, 6)}…${p.funder!.slice(-4)} emptied`;
+    console.log(`creator's record: ${who} ${p.symbol} (${u(p.usd)} out, ${u(p.addedUsd)} put in) ${when} · ${p.tx}`);
   }
   if (r.creatorHistory.length) console.log("");
   if (r.you.stats) console.log(`you: bought ${u(r.you.stats.boughtUsd)}, sold ${u(r.you.stats.soldUsd)}, holding ${u(r.you.holdingUsd)}, ${r.you.lossUsd >= 0 ? `lost ${u(r.you.lossUsd)}` : `made ${u(-r.you.lossUsd)}`}`);

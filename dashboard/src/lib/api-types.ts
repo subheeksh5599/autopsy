@@ -88,6 +88,10 @@ export interface PastPull {
   minutesAfterLaunch: number | null;
   tx: string;
   source: "census" | "autopsy";
+  /** The wallet that funded the puller, when on record. */
+  funder?: string | null;
+  /** "funder": pulled by another creator the same funder set up. */
+  via?: "creator" | "funder";
 }
 
 export interface CaseSummary {

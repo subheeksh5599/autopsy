@@ -35,6 +35,16 @@ describe("telegram bot", () => {
     expect(text).toContain("Replayed from a recording.");
   });
 
+  it("says when the match is the creator's funder, not the creator (UOFD on Base)", async () => {
+    const t = telegram();
+    const bot = createBot({ token: TOKEN, fetch: t.fetch, startWatch: null });
+    await bot.update(say("/case uofd"));
+    const text = t.sent.at(-1)!.text;
+    expect(text).toMatch(/^UOFD on Base · Pool emptied/);
+    expect(text).toMatch(/The wallet that funded this creator also set up the creators who emptied (BLESS|SSR|CONCONAI)/);
+    expect(text).not.toContain("This creator has done it before");
+  });
+
   it("lists the recorded cases, answers the census from the committed file, and the creator record", async () => {
     const t = telegram();
     const bot = createBot({ token: TOKEN, fetch: t.fetch, startWatch: null });

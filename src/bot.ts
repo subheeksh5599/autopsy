@@ -69,12 +69,15 @@ export function formatReport(r: Json): string {
   const coin = r.coin as { chain: string; symbol: string };
   const you = r.you as { boughtUsd: number; soldUsd: number; notGotBackUsd: number; holdingUsd: number } | null;
   const pulls = (r.pulls as { usd: number; by: string; explorer: string }[]) ?? [];
-  const past = (r.creatorHistory as { symbol: string; tookUsd: number; tx: string }[]) ?? [];
+  const past = (r.creatorHistory as { symbol: string; tookUsd: number; tx: string; by: string }[]) ?? [];
   const groups = (r.linkedGroups as { wallets: number; shareOfSellingWhileYouBought: number; hasCreator: boolean }[]) ?? [];
   const lines = [`${coin.symbol} on ${coin.chain} · ${VERDICT[String(r.verdict)] ?? String(r.verdict)}`, "", String(r.headline)];
   if (you) lines.push("", `You put in ${usd(you.boughtUsd)}, got back ${usd(you.soldUsd)}, still hold ${usd(you.holdingUsd)}.`);
   for (const p of pulls.slice(0, 3)) lines.push(`Pool pull by the ${p.by}: ${usd(p.usd)}\n${p.explorer}`);
-  if (past.length) lines.push("", `This creator has done it before: ${past.map((p) => `${p.symbol} (${usd(p.tookUsd)})`).join(", ")}.`);
+  const own = past.filter((p) => p.by === "this creator");
+  const kin = past.filter((p) => p.by !== "this creator");
+  if (own.length) lines.push("", `This creator has done it before: ${own.map((p) => `${p.symbol} (${usd(p.tookUsd)})`).join(", ")}.`);
+  if (kin.length) lines.push("", `The wallet that funded this creator also set up the creators who emptied ${kin.map((p) => `${p.symbol} (${usd(p.tookUsd)})`).join(", ")}.`);
   const top = groups[0];
   if (top && !pulls.length) lines.push("", `Biggest linked group: ${top.wallets} wallets, ${Math.round(top.shareOfSellingWhileYouBought * 100)}% of the selling while you bought${top.hasCreator ? ", creator included" : ""}.`);
   const src = r.source as { calls: number; credits: number; replayed: boolean };
