@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { ROOT } from "../src/env.js";
 
-const DOCS = ["README.md", "QUICKSTART.md", "ARCHITECTURE.md", "docs/SPEC.md", "docs/API-FEEDBACK.md", "docs/proof/README.md"].filter((f) => existsSync(path.join(ROOT, f)));
+const DOCS = ["README.md", "QUICKSTART.md", "JUDGE.md", "ARCHITECTURE.md", "docs/SPEC.md", "docs/API-FEEDBACK.md", "docs/proof/README.md"].filter((f) => existsSync(path.join(ROOT, f)));
 const findings: string[] = [];
 const read = (f: string) => readFileSync(path.join(ROOT, f), "utf8");
 
