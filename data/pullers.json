@@ -6,7 +6,7 @@
   "censusRanAt": "2026-11-20T10:16:20.157Z",
   "wallets": 51,
   "walletsWithMoreThanOne": 4,
-  "fundersBehindMoreThanOne": 1,
+  "fundersBehindMoreThanOne": 2,
   "pulls": [
     {
       "platform": "bsc",
@@ -539,7 +539,7 @@
     {
       "platform": "base",
       "wallet": "0xbf53e501a4eab10153feb1d110b7ef9a598911e5",
-      "funder": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
       "token": "0x4a89a16261126323d2667ea5efb289fca74c4b0e",
       "symbol": "SI",
       "usd": 167148,
@@ -552,7 +552,7 @@
     {
       "platform": "base",
       "wallet": "0x32a8248059269286dfce8390df6a636d4bc80bca",
-      "funder": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
       "token": "0x975431925736c7f6ae84651a6359435442af66ea",
       "symbol": "BIDEN",
       "usd": 151515,
@@ -565,7 +565,7 @@
     {
       "platform": "base",
       "wallet": "0x02e89de53e1f07964c5bc4b70381026bf1722d7c",
-      "funder": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
       "token": "0x0955df9b13e65e2f69a2a0da311b119b8b39ec4d",
       "symbol": "BIDEN",
       "usd": 168996,
@@ -591,7 +591,7 @@
     {
       "platform": "base",
       "wallet": "0xe645ef20c0b9355cf83fb304cb3c77946ae1b382",
-      "funder": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
       "token": "0xd5ce838275dcf766abc19fd306a22a3644ded6fd",
       "symbol": "REBOOT",
       "usd": 169120,
@@ -604,7 +604,7 @@
     {
       "platform": "base",
       "wallet": "0x8a007909722ab6a5b2002b877eddcb3837c4fcb3",
-      "funder": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
       "token": "0x3f004268cf73ab37c506351ba15c5d3f2ddc1c3e",
       "symbol": "Basecat",
       "usd": 169514,
@@ -643,7 +643,7 @@
     {
       "platform": "base",
       "wallet": "0x486793618727e66cb7b43f123c9fde5ba33d1c73",
-      "funder": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
       "token": "0x0d99948a866de2f8af5ea6ece38bba918475ff8c",
       "symbol": "REBOOT",
       "usd": 168458,
@@ -669,7 +669,7 @@
     {
       "platform": "base",
       "wallet": "0x44303a1a02d464d5a35d01b63fcc79d18f30fcf7",
-      "funder": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
       "token": "0x58c84a30701486263e1766f779538823cd3b75e6",
       "symbol": "Basecat",
       "usd": 168848,

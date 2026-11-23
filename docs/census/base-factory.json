@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-23T10:50:45.778Z",
+  "checkedAt": "2026-11-23T11:53:35.000Z",
   "credits": 5,
   "rows": [
     {
@@ -13,6 +13,8 @@
       "pullTx": "0x3122896adf7b77e93830053b90565632d76110bea8ad241b474fe056db110bc0",
       "funder": "0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11",
       "fundedAt": "2026-11-23T08:36:45.000Z",
+      "funderFrom": "coinmarketcap",
+      "fundingTx": null,
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -30,6 +32,8 @@
       "pullTx": "0xf9e8f40ead680c03e86c9590abfe4aadb20d08276d4f6ff9d5ea41987025d6fa",
       "funder": "0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11",
       "fundedAt": "2026-11-23T08:01:11.000Z",
+      "funderFrom": "coinmarketcap",
+      "fundingTx": null,
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -45,8 +49,10 @@
       "minutesToPull": 36.4,
       "launchedAt": "2026-11-23T08:39:52.000Z",
       "pullTx": "0x8cffbd382cbfad86902aab1e686c21583e9643a5b3cf43fce6ef7800ec4245f9",
-      "funder": null,
-      "fundedAt": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "fundedAt": "2026-11-23T08:39:33.000Z",
+      "funderFrom": "chain",
+      "fundingTx": "0xf9e251732dcc4621cc724fc07285ffd959ca08ff99973114361d7b03928d5a96",
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -62,8 +68,10 @@
       "minutesToPull": 35.2,
       "launchedAt": "2026-11-23T08:03:20.000Z",
       "pullTx": "0x1b08263fa1214192bc509c5421f1d94d460bd2bef0fd5dfe11e61bfc4e3b7f32",
-      "funder": null,
-      "fundedAt": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "fundedAt": "2026-11-23T08:02:56.000Z",
+      "funderFrom": "chain",
+      "fundingTx": "0xca22448ffd4bbc6dadad973e1596fdf5fb70658aaeb0f5602d75aa1e3a6252e5",
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -79,8 +87,10 @@
       "minutesToPull": 37.2,
       "launchedAt": "2026-11-23T04:36:41.000Z",
       "pullTx": "0xb3b69e2838dbd63ebea0305c511af3cddb971a950edc6e6120fc22267e1aee81",
-      "funder": null,
-      "fundedAt": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "fundedAt": "2026-11-23T04:36:21.000Z",
+      "funderFrom": "chain",
+      "fundingTx": "0xdce57dff27956dcd049c6a908950b3e51031ac4371fd38446f2e6db08e2b85c2",
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -98,6 +108,8 @@
       "pullTx": "0x70bf1655271d021014f5cf046504bfad99ba8458a925e42727017614235fdde0",
       "funder": "0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11",
       "fundedAt": "2026-11-23T04:34:59.000Z",
+      "funderFrom": "coinmarketcap",
+      "fundingTx": null,
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -113,8 +125,10 @@
       "minutesToPull": 34.2,
       "launchedAt": "2026-11-23T04:00:58.000Z",
       "pullTx": "0xf66390afc7acfe577f7d1d084c0e4ffb8b63b25ddf572cc80ed1104b9954cf1f",
-      "funder": null,
-      "fundedAt": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "fundedAt": "2026-11-23T04:00:39.000Z",
+      "funderFrom": "chain",
+      "fundingTx": "0xe90cdf2f90ffbdba8a3dc91700668ef7ce300887e7c280105c5223ac1259a482",
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -132,6 +146,8 @@
       "pullTx": "0x743f60e26da3bee65aaea4902483ef6265db80753eba5c3796115333ae923770",
       "funder": "0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11",
       "fundedAt": "2026-11-23T03:55:06.000Z",
+      "funderFrom": "coinmarketcap",
+      "fundingTx": null,
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -147,8 +163,10 @@
       "minutesToPull": 30.5,
       "launchedAt": "2026-11-22T22:32:55.000Z",
       "pullTx": "0xfe7475eeaccb5e516525dad6c89c61a230531296c7d5c077efef50fb4b188a88",
-      "funder": null,
-      "fundedAt": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "fundedAt": "2026-11-22T22:32:32.000Z",
+      "funderFrom": "chain",
+      "fundingTx": "0x8833ebe93dbb40f86d7a3c609cdb61c8d42493ff2683624ecf32b6a4f91220b9",
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -164,8 +182,10 @@
       "minutesToPull": 17.1,
       "launchedAt": "2026-11-22T22:13:59.000Z",
       "pullTx": "0x5e375b8bade8937e55e8701bdaf9878de6f1fbd3d153b7e262178be4c67a8774",
-      "funder": null,
-      "fundedAt": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "fundedAt": "2026-11-22T22:13:39.000Z",
+      "funderFrom": "chain",
+      "fundingTx": "0x059303990ae9f35fb745c8e55900f69c1a0f66e8c200d69599e1f240fa5d8810",
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -181,8 +201,10 @@
       "minutesToPull": 35.5,
       "launchedAt": "2026-11-22T21:36:56.000Z",
       "pullTx": "0x046a3d8ae4265730969cac665ab2f29321ea53e8ca360f4e0569c2f9d9a3d424",
-      "funder": null,
-      "fundedAt": null,
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "fundedAt": "2026-11-22T21:36:33.000Z",
+      "funderFrom": "chain",
+      "fundingTx": "0xd9dbf25096714ed834615ff77c0b98ea663a0ac0db7f6ff3318573c2c0ef4471",
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,
@@ -200,6 +222,8 @@
       "pullTx": "0x1298e1021c9dd745c1b5462a515649dd1a3bd98cf23596c4b64cbfd8332749f2",
       "funder": "0xf4ff6e743dc6c4acb91c98ffaa578ebb5cfc27db",
       "fundedAt": "2026-11-22T18:41:08.000Z",
+      "funderFrom": "coinmarketcap",
+      "fundingTx": null,
       "onchain": {
         "signedByWallet": true,
         "succeeded": true,

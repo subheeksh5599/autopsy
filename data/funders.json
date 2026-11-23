@@ -1,0 +1,61 @@
+{
+  "note": "First funders read from the chain (src/funding.ts) for wallets CoinMarketCap holds no funding record for.",
+  "funders": [
+    {
+      "platform": "base",
+      "wallet": "0x44303a1a02d464d5a35d01b63fcc79d18f30fcf7",
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "tx": "0xf9e251732dcc4621cc724fc07285ffd959ca08ff99973114361d7b03928d5a96",
+      "at": 1795423173000,
+      "how": "transfer"
+    },
+    {
+      "platform": "base",
+      "wallet": "0x486793618727e66cb7b43f123c9fde5ba33d1c73",
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "tx": "0xca22448ffd4bbc6dadad973e1596fdf5fb70658aaeb0f5602d75aa1e3a6252e5",
+      "at": 1795420976000,
+      "how": "transfer"
+    },
+    {
+      "platform": "base",
+      "wallet": "0x8a007909722ab6a5b2002b877eddcb3837c4fcb3",
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "tx": "0xdce57dff27956dcd049c6a908950b3e51031ac4371fd38446f2e6db08e2b85c2",
+      "at": 1795408581000,
+      "how": "transfer"
+    },
+    {
+      "platform": "base",
+      "wallet": "0xe645ef20c0b9355cf83fb304cb3c77946ae1b382",
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "tx": "0xe90cdf2f90ffbdba8a3dc91700668ef7ce300887e7c280105c5223ac1259a482",
+      "at": 1795406439000,
+      "how": "transfer"
+    },
+    {
+      "platform": "base",
+      "wallet": "0x02e89de53e1f07964c5bc4b70381026bf1722d7c",
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "tx": "0x8833ebe93dbb40f86d7a3c609cdb61c8d42493ff2683624ecf32b6a4f91220b9",
+      "at": 1795386752000,
+      "how": "transfer"
+    },
+    {
+      "platform": "base",
+      "wallet": "0x32a8248059269286dfce8390df6a636d4bc80bca",
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "tx": "0x059303990ae9f35fb745c8e55900f69c1a0f66e8c200d69599e1f240fa5d8810",
+      "at": 1795385619000,
+      "how": "transfer"
+    },
+    {
+      "platform": "base",
+      "wallet": "0xbf53e501a4eab10153feb1d110b7ef9a598911e5",
+      "funder": "0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090",
+      "tx": "0xd9dbf25096714ed834615ff77c0b98ea663a0ac0db7f6ff3318573c2c0ef4471",
+      "at": 1795383393000,
+      "how": "transfer"
+    }
+  ]
+}
