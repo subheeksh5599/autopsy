@@ -47,6 +47,10 @@ Evaluated in this order; the first that holds is the verdict.
 
 When the pulling wallets did put most of it back, the report says so in a note and the verdict falls through to `EXIT` or `NO_HIDDEN_SELLER`: liquidity that moved was not taken.
 
+When `PULLED` holds and the `EXIT` rule holds too, the verdict is `PULLED`, because the pull is what took the money, and the report carries `exitToo` (the group, its share of the selling while you bought, what it sold and made) and adds it to the sentence.
+
+In the `EXIT` sentence, "they bought N× cheaper than you" appears only when the group's average entry was at least 1.5 times below yours.
+
 ## Your loss
 
 - **Put in:** the USD value of your buys. **Got back:** the USD value of your sells.
@@ -55,7 +59,7 @@ When the pulling wallets did put most of it back, the report says so in a note a
 
 ## The census rule
 
-A coin counts when it had at least $1,000 of selling in its first hours. It is **emptied** when the creator or wallets linked to it removed at least $200 of liquidity **and** at least as much as they had put in (`scripts/census.ts`). Every emptied coin's pull is then read back from the chain (`scripts/verify.ts`), and each pulling wallet is checked for liquidity put back afterwards (`scripts/readd-check.ts`).
+A coin counts when its first hours had at least $1,000 of buying **or** of selling: real money moved. It is **emptied** when the creator or wallets linked to it removed at least $200 of liquidity **and** at least as much as they had put in. The rule is `src/census-rule.ts`; the census, the recount, the record, the agent tools, the landing page and the dashboard all use it, and a test re-derives the published figures from the committed rows. Until 23 Nov 2026 a coin counted only on selling, which hid coins whose buyers never got to sell; `scripts/census-recount.ts` re-applied the corrected rule to both census files. Every emptied coin's pull is then read back from the chain (`scripts/verify.ts`), and each pulling wallet is checked for liquidity put back afterwards (`scripts/readd-check.ts`).
 
 ## The creator's record
 
@@ -66,7 +70,9 @@ A coin's creator is matched two ways (`relatedPulls` in `src/pullers.ts`):
 | Match | Rule |
 |---|---|
 | By wallet | A pull on record was made by the creator's own wallet |
-| By funder | A pull on record was made by a different wallet whose funder is the creator's funder, as CoinMarketCap's holder record gives it. Never when that funder is on the exchange-wallet list, and never the creator itself |
+| By funder | A pull on record was made by a different wallet whose funder is the creator's funder. Never when that funder is on the exchange-wallet list, and never the creator itself |
+
+The creator's funder comes from CoinMarketCap's holder record. When there is none (the creator holds nothing of the coin), it comes from the chain (`src/funding.ts`): on Base and BNB Chain, the first block where the wallet had a balance or had sent a transaction, found by binary search over historical `eth_getBalance` and `eth_getTransactionCount`, and the transfer into it in that block (or a batch-sender call carrying its address); on Solana, the oldest signature of the wallet and the SOL transfer in it. Lookups from scripts are committed in `data/funders.json`; a live autopsy keeps its own in `.autopsy/funders.json`, and looks one up only when the record holds funder-linked pulls on that chain. Replays never call out. Checked against CoinMarketCap on the four Base creators it had a record for: the same funder at the same second, all four.
 
 Each match says which it is (`via`), and the site, the bot and the tools word them differently: "this creator has done it before" against "whoever funded this creator has done it before".
 
@@ -88,6 +94,8 @@ Each match says which it is (`via`), and the site, the bot and the tools word th
 | I12 | Tests never write into the real data folder | `remembers a pull a live autopsy found, once, in the data folder tests are given` |
 | I13 | A funder match never goes through an exchange wallet, and a creator's own pull is never counted twice | `ties a creator to pulls by other wallets its own funder set up, but never through an exchange wallet` |
 | I14 | The bot accepts exactly what the agent tools accept, and never logs its token | `refuses what the agent tools refuse: a URL for an address, a wrong chain, missing arguments`; `polls getUpdates, answers each message, and never logs the token` |
+| I15 | Every published census figure is the rule applied to the committed rows | `are the rule applied to the committed rows: 44 of 65 on Solana and BNB Chain, 11 of 29 on Base` |
+| I16 | A funder is read from the chain or reported missing, never guessed | `returns nothing for a wallet that was never funded, rather than guessing` |
 
 ## Keyless mode
 
