@@ -1,0 +1,76 @@
+$ npm run verify    # 2026-11-21T08:23Z, no CoinMarketCap key used
+1. Recorded autopsy cases (replayed, no key)
+   apocrycoin   PULLED            33 recorded calls · You weren't unlucky, the pool was emptied. 13 minutes after your first buy, the coin's creator took $814 of liquidity out of the coin's pool. There was little left to sell into.
+                on-chain: confirmed · 3CNxnqfBf8… signed by the creator GgU3Wirc… · RemoveAllLiquidity · +4.47 SOL
+   dot          NO_HIDDEN_SELLER  53 recorded calls · No linked wallets were selling while you bought. 396 unrelated wallets sold $19,509 in that window.
+   elon         PULLED            34 recorded calls · You weren't unlucky, the pool was emptied. 7 minutes after your first buy, the coin's creator took $85,332 of liquidity out of the pool you were trading in, $57,460 more than it had put in. There was little left to sell into.
+                on-chain: confirmed · 0x6a3a6132… signed by the creator 0xb0adb9… · Burn (v2 pair)
+   fiona        PULLED            40 recorded calls · You weren't unlucky, the pool was emptied. 71 seconds after your first buy, the coin's creator took $86,450 of liquidity out of the pool you were trading in. There was little left to sell into.
+                on-chain: confirmed · 5f8edzjMrU… signed by the creator 55i9aNst… · Withdraw · +597.85 SOL
+   slop         PULLED            57 recorded calls · You weren't unlucky, the pool was emptied. 6 minutes after your first buy, the coin's creator took $42,899 of liquidity out of the pool you were trading in, $28,316 more than it had put in. There was little left to sell into.
+                on-chain: confirmed · 4e3Fuyayt8… signed by the creator 367BkPfZ… · RemoveAllLiquidity · +293.45 SOL
+
+2. Recorded live sessions (played back through the watcher, no key)
+   AMC        46923 messages · 3 groups · alerts {"pool_pull":1,"group_selling":4,"bundle_exit":2}
+              The coin's creator removed $25,983 of liquidity from the pool.
+              on-chain: confirmed · 62QGyNf3Tk… signed by GPfoa2G4… · Withdraw · +180.46 SOL
+   개미          5042 messages · 1 groups · alerts {"pool_pull":1,"bundle_exit":2}
+              The coin's creator removed $23,775 of liquidity from the pool.
+              on-chain: confirmed · mkwjmLDhJg… signed by 84w75WeW… · RemoveAllLiquidity · +165.87 SOL
+   HUBLEND     1436 messages · 3 groups · alerts {"pool_pull":1,"group_selling":1}
+              The coin's creator removed $104,341 of liquidity from the pool.
+              on-chain: confirmed · 3KG9DhB1wq… signed by AgcZUxKk… · Withdraw · +724.19 SOL
+
+3. Census pulls, read back from each chain's public RPC
+   solana STF           confirmed ·    $1,101 · RemoveAllLiquidity · wallet received 7.44 SOL
+   solana 牛逼            confirmed ·   $31,052 · Withdraw · wallet received 214.00 SOL
+   solana PLEB          confirmed ·   $31,877 · RemoveAllLiquidity · wallet received 219.00 SOL
+   solana 牛逼            confirmed ·   $21,603 · Withdraw · wallet received 149.20 SOL
+   solana VEYRA         confirmed ·    $6,995 · RemoveAllLiquidity · wallet received 48.20 SOL
+   solana ty            confirmed ·    $4,189 · RemoveAllLiquidity · wallet received 28.93 SOL
+   solana JUNIOR        confirmed ·   $25,999 · Withdraw · wallet received 179.79 SOL
+   solana AMC           confirmed ·   $59,861 · Withdraw · wallet received 411.76 SOL
+   solana APES          confirmed ·   $24,591 · RemoveAllLiquidity · wallet received 169.32 SOL
+   solana DCTY          confirmed ·    $7,431 · RemoveAllLiquidity · wallet received 50.92 SOL
+   solana RUGGED        confirmed ·   $13,925 · Withdraw · wallet received 96.20 SOL
+   solana Friend        confirmed ·   $42,934 · Withdraw · wallet received 297.47 SOL
+   solana SLOP          confirmed ·   $42,899 · RemoveAllLiquidity · wallet received 293.45 SOL
+   solana SLOP          confirmed ·    $3,477 · RemoveAllLiquidity · wallet received 24.08 SOL
+   solana SLOP          confirmed ·   $37,160 · RemoveAllLiquidity · wallet received 255.55 SOL
+   solana CATMARIO      confirmed ·    $3,126 · RemoveAllLiquidity · wallet received 21.38 SOL
+   solana ARTIFICIAL    confirmed ·   $22,007 · RemoveAllLiquidity · wallet received 152.14 SOL
+   solana ARTIFICIAL    confirmed ·  $107,683 · Withdraw · wallet received 745.51 SOL
+   solana ARTIFICIAL    confirmed ·  $115,384 · Withdraw · wallet received 797.31 SOL
+   solana JENSEN        confirmed ·   $42,414 · Withdraw · wallet received 293.78 SOL
+   solana NIGHTS        confirmed ·  $100,666 · Withdraw · wallet received 693.55 SOL
+   solana ZOL           confirmed ·   $39,705 · RemoveAllLiquidity · wallet received 273.69 SOL
+   solana Artificial    confirmed ·   $35,115 · RemoveAllLiquidity · wallet received 242.00 SOL
+   solana FIONA         confirmed ·   $13,414 · RemoveAllLiquidity · wallet received 92.14 SOL
+   solana mihao         confirmed ·   $16,032 · Withdraw · wallet received 110.67 SOL
+   solana fomo          confirmed ·   $28,614 · RemoveAllLiquidity · wallet received 196.96 SOL
+   solana HARAMBE       confirmed ·   $34,509 · RemoveAllLiquidity · wallet received 237.91 SOL
+   solana Leonida       confirmed ·   $17,889 · Withdraw · wallet received 123.18 SOL
+   solana PIPI          confirmed ·   $30,941 · Withdraw · wallet received 210.99 SOL
+   solana HARAMBE       confirmed ·   $28,219 · RemoveAllLiquidity · wallet received 194.09 SOL
+   solana Democat       confirmed ·   $50,944 · Withdraw · wallet received 10.59 SOL
+   solana HARAMBE       confirmed ·   $26,948 · RemoveAllLiquidity · wallet received 186.49 SOL
+   solana FIONA         confirmed ·   $41,334 · RemoveAllLiquidity · wallet received 285.07 SOL
+   solana HARAMBE       confirmed ·   $45,312 · RemoveAllLiquidity · wallet received 311.70 SOL
+   solana Trump $1 Coi  confirmed ·    $4,652 · RemoveAllLiquidity · wallet received 64.09 SOL
+   solana FIONA         confirmed ·   $86,450 · Withdraw · wallet received 597.85 SOL
+   solana FIN           confirmed ·   $31,232 · RemoveAllLiquidity · wallet received 215.41 SOL
+   bsc    ELON          confirmed ·   $85,332 · Burn (v2 pair)
+   bsc    太岁金融          confirmed ·   $72,161 · Burn (v2 pair)
+   bsc    招财            confirmed ·   $34,216 · Burn (v2 pair)
+   bsc    MARS          confirmed ·   $78,436 · Burn (v2 pair)
+   bsc    🍔金融          confirmed ·   $63,105 · Burn (v2 pair)
+   bsc    SMAR          confirmed ·  $108,725 · Burn (v2 pair)
+   bsc    BEA           confirmed ·   $70,163 · Burn (v2 pair)
+   44/44 pulls confirmed on-chain: signed by the named wallet, succeeded, removed liquidity
+
+4. Put back afterwards (scripts/readd-check.ts, 2026-11-21)
+   44 of 44 pulling wallets put nothing back into any pool of the coin
+
+51/51 pulls confirmed on-chain overall (recorded cases, live sessions and census)
+
+all checks passed
