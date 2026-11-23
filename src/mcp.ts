@@ -50,6 +50,7 @@ export function summarise(r: Report): Json {
     pulls: r.pulls.filter((p) => p.byCreator || p.group).map((p) => ({ at: new Date(p.ts).toISOString(), usd: Math.round(p.usd), by: p.byCreator ? "creator" : `group ${p.group}`, wallet: p.wallet, tx: p.tx, explorer: CHAINS[r.chain.platform]!.tx(p.tx) })),
     putInBeforeUsd: Math.round(r.insiderAddedUsd),
     putBackAfterUsd: Math.round(r.insiderReaddedUsd),
+    alsoSoldIntoYou: r.exitToo ? { wallets: r.exitToo.wallets, hasCreator: r.exitToo.hasCreator, shareOfSellingWhileYouBought: Number(r.exitToo.shareOfSelling.toFixed(3)), soldUsd: Math.round(r.exitToo.soldUsd), madeUsd: Math.round(r.exitToo.realizedUsd) } : null,
     creatorHistory: r.creatorHistory.map((p) => ({ symbol: p.symbol, token: p.token, tookUsd: p.usd, at: new Date(p.ts).toISOString(), tx: p.tx, by: p.via === "creator" ? "this creator" : `another wallet set up by this creator's funder (${p.funder})`, wallet: p.wallet })),
     linkedGroups: r.groups.map((g) => ({ wallets: g.wallets.length, hasCreator: g.hasCreator, shareOfSellingWhileYouBought: Number(g.shareOfSelling.toFixed(3)), evidence: [...new Set(g.wallets.flatMap((w) => w.reasons))].slice(0, 6) })),
     notes: r.notes,

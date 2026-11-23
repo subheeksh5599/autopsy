@@ -104,6 +104,16 @@ export function ReportView({ r }: { r: Report }) {
         </CardContent>
       </Card>
 
+      {r.exitToo && (
+        <Card className="ring-destructive/40 bg-destructive/[0.04]">
+          <CardHeader>
+            <CardTitle className="text-destructive">And insiders were selling to you first</CardTitle>
+            <CardDescription>
+              Before the pool was emptied, {r.exitToo.hasCreator ? `the creator and ${r.exitToo.wallets - 1} linked wallet${r.exitToo.wallets === 2 ? "" : "s"}` : `${r.exitToo.wallets} linked wallets`} made {pct(r.exitToo.shareOfSelling)} of the selling while you bought: {usd(r.exitToo.soldUsd)} sold into your buys, {usd(r.exitToo.realizedUsd)} made on the coin. The group and the reason each wallet is in it are below.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
       {r.creatorHistory?.length > 0 && (
         <Card className="ring-destructive/40 bg-destructive/[0.04]">
           <CardHeader>

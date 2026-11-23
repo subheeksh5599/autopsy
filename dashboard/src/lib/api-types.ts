@@ -68,6 +68,8 @@ export interface Report {
   insiderReaddedUsd: number;
   poolNowUsd: number | null;
   creatorHistory: PastPull[];
+  /** PULLED, and one linked group had also sold into your buys before the pull. */
+  exitToo?: { group: string; wallets: number; hasCreator: boolean; shareOfSelling: number; soldUsd: number; realizedUsd: number } | null;
   topSellers: { wallet: string; soldUsd: number; group: string | null }[];
   timeline: { ts: number; who: string; side: "buy" | "sell" | "remove"; usd: number; price: number; tx: string }[];
   prices: { ts: number; price: number }[];

@@ -78,7 +78,11 @@ export interface Report {
   insiderReaddedUsd: number;
   /** What all the coin's pools hold now, when CoinMarketCap reports it. */
   poolNowUsd: number | null;
-  /** Other coins whose pool this coin's creator emptied, from Autopsy's records (the census and earlier autopsies). */
+  /**
+   * When the pool was emptied AND one linked group also sold into your buys past the EXIT rule: the verdict
+   * stays PULLED (the pull took the money), and this says who was selling to you before it.
+   */
+  exitToo: { group: string; wallets: number; hasCreator: boolean; shareOfSelling: number; soldUsd: number; realizedUsd: number } | null;
   /** Earlier pulls by this creator, or by wallets set up by the creator's own funder (`via`). */
   creatorHistory: RelatedPull[];
   topSellers: { wallet: string; soldUsd: number; group: string | null }[];
@@ -150,6 +154,7 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
     insiderAddedUsd: 0,
     insiderReaddedUsd: 0,
     poolNowUsd: null,
+    exitToo: null,
     creatorHistory: pastPulls(chain.platform, info.creator).filter((p) => !sameAddress(p.token, token)).map((p) => ({ ...p, via: "creator" as const })),
     topSellers: [],
     timeline: mine.swaps.map((s) => ({ ts: s.ts, who: "you", side: s.side, usd: s.usd, price: s.price, tx: s.tx })),
@@ -305,6 +310,11 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
     const first = insiderPulls[0]!;
     const who = insiderPulls.every((l) => l.byCreator) ? "the coin's creator" : insiderPulls.some((l) => l.byCreator) ? "the coin's creator and wallets linked to it" : "a group of linked wallets";
     headline = `You weren't unlucky, the pool was emptied. ${mins(first.ts - buys[0]!.ts)} after your first buy, ${who} took ${usd(pulledUsd)} of liquidity out of ${insiderPulls.some((l) => mine.swaps.some((m) => m.pool === l.pool)) ? "the pool you were trading in" : "the coin's pool"}${insiderAdds > 0 && pulledUsd > insiderAdds ? `, ${usd(pulledUsd - insiderAdds)} more than it had put in` : ""}. There was little left to sell into.`;
+    // Both at once: say who was selling to you before the pull, too.
+    if (isExit && top) {
+      const n = top.wallets.length;
+      headline += ` Before that, ${top.hasCreator ? `the creator and ${n - 1} linked wallet${n === 2 ? "" : "s"}` : `${n} linked wallets`} made ${pct(top.shareOfSelling)} of the selling while you bought, and ${usd(top.total.realized)} on the coin.`;
+    }
   } else if (isExit && top) {
     const who = top.hasCreator ? `the coin's creator and ${top.wallets.length - 1} linked wallet${top.wallets.length === 2 ? "" : "s"}` : `${top.wallets.length} wallets that look like one person`;
     const entry = top.total.avgBuy && youAvg ? ` They bought at ${(youAvg / top.total.avgBuy).toFixed(1)}× cheaper than you and` : " They";
@@ -327,6 +337,7 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
   r.insiderAddedUsd = insiderAdds;
   r.insiderReaddedUsd = readdedUsd;
   r.poolNowUsd = poolNowUsd;
+  r.exitToo = isPull && isExit && top ? { group: top.id, wallets: top.wallets.length, hasCreator: top.hasCreator, shareOfSelling: top.shareOfSelling, soldUsd: top.soldInWindowUsd, realizedUsd: top.total.realized } : null;
   // The creator's record, widened to the wallets its own funder set up.
   const creatorFunder = info.creator ? (facts.get(info.creator)?.fundingSource ?? null) : null;
   r.creatorHistory = relatedPulls(chain.platform, info.creator, creatorFunder, exchanges).filter((p) => !sameAddress(p.token, token));

@@ -1,4 +1,5 @@
-// Hunts a real EXIT: a buyer who lost while one linked group sold into them. Funding records
+// Hunts a real EXIT: a buyer who lost while one linked group sold into them (alone, or before the
+// creator also emptied the pool, which the report names as `exitToo`). Funding records
 // vanish once a wallet sells out, so this reads coins young enough that the insiders still hold:
 // it takes new coins 15 to 90 minutes old, finds their linked groups, and runs a full autopsy on
 // the buyers who bought within two minutes of a group member selling. The first EXIT found is
@@ -38,8 +39,9 @@ for (const c of list) {
     const losers = [...walletStats(swaps).values()].filter((w) => near.has(w.wallet) && w.boughtUsd >= 30 && w.soldUsd < w.boughtUsd * 0.6).sort((a, b) => b.boughtUsd - a.boughtUsd).slice(0, tries);
     for (const w of losers) {
       const r = await autopsy(cmc, { platform: chain.platform, token: c.token, wallet: w.wallet, now });
-      console.log(`  ${r.verdict.padEnd(17)} ${w.wallet} bought $${Math.round(w.boughtUsd)} · ${r.headline}`);
-      if (r.verdict !== "EXIT") continue;
+      console.log(`  ${r.verdict.padEnd(17)}${r.exitToo ? " +exit" : "      "} ${c.token} ${w.wallet} bought $${Math.round(w.boughtUsd)} · ${r.headline}`);
+      // An EXIT, or a pull where a linked group had also sold into the buyer (exitToo).
+      if (r.verdict !== "EXIT" && !r.exitToo) continue;
       // Found: record it as a case, at the same moment, so it replays exactly.
       const id = (c.symbol || "exit").toLowerCase().replace(/[^a-z0-9]+/g, "") || "exit";
       const dir = path.join(ROOT, "fixtures", id);
@@ -47,7 +49,7 @@ for (const c of list) {
       const rec = new Cmc({ key, mode: { kind: "record", dir } });
       const again = await autopsy(rec, { platform: chain.platform, token: c.token, wallet: w.wallet, now });
       writeFileSync(path.join(dir, "case.json"), JSON.stringify({ platform: chain.platform, token: c.token, wallet: w.wallet, now }, null, 2) + "\n");
-      console.log(`\nrecorded fixtures/${id}: ${again.verdict} · ${again.headline}\n${cmc.creditsUsed + rec.creditsUsed} credits in total`);
+      console.log(`\nrecorded fixtures/${id}: ${again.verdict}${again.exitToo ? " + exitToo" : ""} · ${again.headline}\n${cmc.creditsUsed + rec.creditsUsed} credits in total`);
       process.exit(0);
     }
   } catch (e) {

@@ -99,6 +99,19 @@ describe("pool pulls (synthetic market)", () => {
     expect(r.headline).toContain("$7,000 more than it had put in");
   });
 
+  it("names both when the pool was emptied and a linked group had also sold into your buys", async () => {
+    const r = await run(3000, { lcs: [lc("add", 2000, t - 3 * H), lc("remove", 9000, t + 45_000)], tlu: 3 });
+    expect(r.verdict).toBe("PULLED");
+    expect(r.exitToo).not.toBeNull();
+    expect(r.exitToo!.wallets).toBe(3);
+    expect(r.exitToo!.shareOfSelling).toBeCloseTo(0.75, 2);
+    expect(r.headline).toMatch(/There was little left to sell into\. Before that, 3 linked wallets made 75% of the selling while you bought, and \$[\d,]+ on the coin\.$/);
+    // A pull alone says nothing about selling it did not see.
+    const alone = await run(150, { lcs: [lc("add", 2000, t - 3 * H), lc("remove", 9000, t + 45_000)], tlu: 3 });
+    expect(alone.exitToo).toBeNull();
+    expect(alone.headline).not.toContain("Before that");
+  });
+
   it("does not call it emptied when the same wallet puts most of it back into another pool of the coin", async () => {
     const r = await run(150, { lcs: [lc("add", 2000, t - 3 * H), lc("remove", 9000, t + 45_000), lc("add", 8500, t + 45_000 + 130_000, "PoolB")], tlu: 9000 });
     expect(r.verdict).not.toBe("PULLED");
