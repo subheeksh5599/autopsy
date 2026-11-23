@@ -7,6 +7,7 @@
 // evenly from four age bands so it is not just the newest launches.
 //
 // Writes docs/census/<date>.json (every coin, with its evidence) and prints the summary.
+// CENSUS_NAME=base-check writes docs/census/base-check.json instead and leaves latest.json alone.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Cmc } from "../src/cmc.js";
@@ -131,7 +132,7 @@ for (const c of chains) {
       rows.push({ chain: chain.platform, token, symbol: String(r.sym ?? ""), creator: null, pullWallet: null, launchedAt: "", swaps: 0, truncated: false, sellUsd: 0, topGroupShare: 0, topGroupWallets: 0, topGroupReasons: [], topGroupProfitUsd: 0, topGroupHasCreator: false, creatorSoldUsd: 0, insiderPullUsd: 0, insiderAddUsd: 0, minutesToPull: null, netFromPoolUsd: 0, pullTx: null, peakToNow: null, error: (e as Error).message });
     }
     // Progress survives a crash: every finished coin is on disk.
-    writeFileSync(path.join(ROOT, "docs", "census", "partial.json"), JSON.stringify(rows));
+    writeFileSync(path.join(ROOT, "docs", "census", process.env.CENSUS_NAME ? `${process.env.CENSUS_NAME}.partial.json` : "partial.json"), JSON.stringify(rows));
   };
   // Four coins at a time; the client keeps calls spaced for the plan's rate limit.
   mkdirSync(path.join(ROOT, "docs", "census"), { recursive: true });
@@ -171,8 +172,9 @@ const summary = {
 };
 const dir = path.join(ROOT, "docs", "census");
 mkdirSync(dir, { recursive: true });
-const file = path.join(dir, `${summary.ranAt.slice(0, 10)}.json`);
+const named = process.env.CENSUS_NAME;
+const file = path.join(dir, `${named ?? summary.ranAt.slice(0, 10)}.json`);
 writeFileSync(file, JSON.stringify({ summary, coins: rows }, null, 2) + "\n");
-writeFileSync(path.join(dir, "latest.json"), JSON.stringify({ summary, coins: rows }, null, 2) + "\n");
+if (!named) writeFileSync(path.join(dir, "latest.json"), JSON.stringify({ summary, coins: rows }, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));
 console.log(`written ${path.relative(ROOT, file)}`);

@@ -6,6 +6,7 @@ node_modules/
 .DS_Store
 docs/PLAN.md
 docs/census/partial.json
+docs/census/*.partial.json
 .vitest/
 demo/
 landing/.next/
