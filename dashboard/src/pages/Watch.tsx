@@ -195,7 +195,7 @@ export function WatchPage({ route }: { route: Route }) {
 
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Stat label="Last price" value={lastPrice ? <Price p={lastPrice} /> : "waiting"} sub={`${snap.swaps.length} swaps seen`} />
-            <Stat label="Wallets followed" value={snap.groups.reduce((n, g) => n + g.wallets.length, 0)} sub={`in ${snap.groups.length} groups`} />
+            <Stat label="Wallets followed" value={snap.groups.reduce((n, g) => n + g.wallets.length, 0)} sub={`in ${snap.groups.length} ${snap.groups.length === 1 ? "group" : "groups"}`} />
             <Stat label="Creator holds" value={snap.devShare !== null ? pct(snap.devShare) : "n/a"} sub={snap.bundleShare !== null ? `launch bundle holds ${pct(snap.bundleShare)}` : undefined} />
             <Stat
               label="Stream"

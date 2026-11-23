@@ -100,7 +100,7 @@ describe("telegram bot", () => {
     };
     const bot = createBot({ token: TOKEN, fetch: t.fetch, startWatch });
     await bot.update(say("/watch solana 9oPyXKfsCmvB3ZGmF3r2Rzfbk8GZBVA2CNmuF1yUpump"));
-    expect(t.sent.at(-1)!.text).toMatch(/^Watching HUBLEND on Solana: the creator and 3 linked wallets in 1 groups/);
+    expect(t.sent.at(-1)!.text).toMatch(/^Watching HUBLEND on Solana: the creator and 3 linked wallets in 1 group\./);
     await bot.update(say("/watch solana 9oPyXKfsCmvB3ZGmF3r2Rzfbk8GZBVA2CNmuF1yUpump"));
     expect(t.sent.at(-1)!.text).toMatch(/already has a watch running/);
     const base = { ts: 0, usd: 104_341, group: null, wallets: [], tx: "3KG9DhB1wq" };

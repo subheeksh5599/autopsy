@@ -38,7 +38,7 @@ if (json) {
   }
   if (r.creatorHistory.length) console.log("");
   if (r.you.stats) console.log(`you: bought ${u(r.you.stats.boughtUsd)}, sold ${u(r.you.stats.soldUsd)}, holding ${u(r.you.holdingUsd)}, ${r.you.lossUsd >= 0 ? `lost ${u(r.you.lossUsd)}` : `made ${u(-r.you.lossUsd)}`}`);
-  console.log(`window: ${u(r.window.sellUsd)} sold by ${r.window.sellers} wallets`);
+  console.log(`window: ${u(r.window.sellUsd)} sold by ${r.window.sellers} ${r.window.sellers === 1 ? "wallet" : "wallets"}`);
   for (const g of r.groups) {
     console.log(`\ngroup ${g.id} (${g.confidence}${g.hasCreator ? ", has creator" : ""}): ${Math.round(g.shareOfSelling * 100)}% of selling, made ${u(g.total.realized)} over the week`);
     for (const w of g.wallets.slice(0, 8)) console.log(`  ${w.wallet}  sold ${u(w.soldInWindowUsd)}  ${w.reasons.join("; ")}`);

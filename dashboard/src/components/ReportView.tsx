@@ -166,11 +166,11 @@ export function ReportView({ r }: { r: Report }) {
             tone={s.boughtUsd > s.soldUsd ? "danger" : undefined}
             sub={`bought ${usd(s.boughtUsd)}, sold ${usd(s.soldUsd)}${r.you.holdingAtPriceUsd > 1 ? r.you.holdingUsd < r.you.holdingAtPriceUsd - 1 ? `; ${usd(r.you.holdingAtPriceUsd)} of tokens left, but the pools could pay ${r.you.holdingUsd < 1 ? "under $1" : usd(r.you.holdingUsd)}` : `, tokens left worth ${usd(r.you.holdingUsd)}` : ""}`}
           />
-          <Stat label="Sold while you bought" value={usd(r.window.sellUsd)} sub={`by ${r.window.sellers} wallets`} />
+          <Stat label="Sold while you bought" value={usd(r.window.sellUsd)} sub={`by ${r.window.sellers} ${r.window.sellers === 1 ? "wallet" : "wallets"}`} />
           {pulled > 0 ? (
             <Stat label="Pulled from the pool" value={usdFull(pulled)} tone="danger" sub={`by ${pulls.every((p) => p.byCreator) ? "the creator" : "insiders"}${r.insiderAddedUsd > 0 ? `, who had put in ${usd(r.insiderAddedUsd)}` : ""} · ${r.insiderReaddedUsd > 0 ? `${usd(r.insiderReaddedUsd)} put back` : "none put back"}`} />
           ) : (
-            <Stat label="Biggest linked group" value={top ? pct(top.shareOfSelling) : "none"} sub={top ? `of the selling, ${top.wallets.length} wallets` : "no wallets tied together"} />
+            <Stat label="Biggest linked group" value={top ? pct(top.shareOfSelling) : "none"} sub={top ? `of the selling, ${top.wallets.length} ${top.wallets.length === 1 ? "wallet" : "wallets"}` : "no wallets tied together"} />
           )}
           <Stat label="Your average entry" value={s.avgBuy ? <Price p={s.avgBuy} /> : "n/a"} sub={top?.total.avgBuy && s.avgBuy ? `linked group paid ${(s.avgBuy / top.total.avgBuy).toFixed(1)}× less` : `${s.buys} buy${s.buys === 1 ? "" : "s"}`} />
         </div>

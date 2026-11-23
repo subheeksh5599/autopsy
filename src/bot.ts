@@ -212,7 +212,7 @@ export function createBot(d: BotDeps) {
         timer = setTimeout(() => end(`${LIMITS.watchMs / 60_000} minutes are up. /watch again to keep going.`), LIMITS.watchMs);
         timer.unref?.();
         const wallets = snap.groups.reduce((n, g) => n + g.wallets.length, 0);
-        return await send(chat, `Watching ${snap.token.symbol || "the coin"} on ${snap.chain.name}: the creator and ${wallets} linked wallets in ${snap.groups.length} groups. You'll get a message here when they sell or pull the pool. /stop ends it.`);
+        return await send(chat, `Watching ${snap.token.symbol || "the coin"} on ${snap.chain.name}: the creator and ${wallets} linked wallets in ${snap.groups.length} ${snap.groups.length === 1 ? "group" : "groups"}. You'll get a message here when they sell or pull the pool. /stop ends it.`);
       } catch (e) {
         watches.delete(chat);
         return send(chat, `Could not start the watch: ${(e as Error).message}`);
