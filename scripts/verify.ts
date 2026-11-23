@@ -119,6 +119,6 @@ if (existsSync(readdFile)) {
   console.log(`\n5. Put back afterwards (scripts/readd-check.ts, ${s.checkedAt.slice(0, 10)})\n   ${s.noReadd} of ${s.pulls} pulling wallets put nothing back into any pool of the coin`);
 }
 
-if (chain.checked) console.log(`\n${chain.confirmed}/${chain.checked} pulls confirmed on-chain overall (recorded cases, live sessions and census)`);
+if (chain.checked) console.log(`\n${chain.confirmed}/${chain.checked} pulls confirmed on-chain overall (recorded cases, live sessions, the census and the Base check)`);
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

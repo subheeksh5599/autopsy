@@ -1,7 +1,9 @@
-$ npm run verify    # 2026-11-21T08:23Z, no CoinMarketCap key used
+$ npm run verify    # 2026-11-23T10:53Z, no CoinMarketCap key used
 1. Recorded autopsy cases (replayed, no key)
    apocrycoin   PULLED            33 recorded calls · You weren't unlucky, the pool was emptied. 13 minutes after your first buy, the coin's creator took $814 of liquidity out of the coin's pool. There was little left to sell into.
                 on-chain: confirmed · 3CNxnqfBf8… signed by the creator GgU3Wirc… · RemoveAllLiquidity · +4.47 SOL
+   basecat      PULLED            19 recorded calls · You weren't unlucky, the pool was emptied. 36 minutes after your first buy, the coin's creator took $168,848 of liquidity out of the pool you were trading in, $100,220 more than it had put in. There was little left to sell into.
+                on-chain: confirmed · 0x8cffbd38… signed by the creator 0x44303a… · Burn (v2 pair)
    dot          NO_HIDDEN_SELLER  53 recorded calls · No linked wallets were selling while you bought. 396 unrelated wallets sold $19,509 in that window.
    elon         PULLED            34 recorded calls · You weren't unlucky, the pool was emptied. 7 minutes after your first buy, the coin's creator took $85,332 of liquidity out of the pool you were trading in, $57,460 more than it had put in. There was little left to sell into.
                 on-chain: confirmed · 0x6a3a6132… signed by the creator 0xb0adb9… · Burn (v2 pair)
@@ -9,6 +11,8 @@ $ npm run verify    # 2026-11-21T08:23Z, no CoinMarketCap key used
                 on-chain: confirmed · 5f8edzjMrU… signed by the creator 55i9aNst… · Withdraw · +597.85 SOL
    slop         PULLED            57 recorded calls · You weren't unlucky, the pool was emptied. 6 minutes after your first buy, the coin's creator took $42,899 of liquidity out of the pool you were trading in, $28,316 more than it had put in. There was little left to sell into.
                 on-chain: confirmed · 4e3Fuyayt8… signed by the creator 367BkPfZ… · RemoveAllLiquidity · +293.45 SOL
+   uofd         PULLED            18 recorded calls · You weren't unlucky, the pool was emptied. 33 minutes after your first buy, the coin's creator took $62,685 of liquidity out of the pool you were trading in, $36,876 more than it had put in. There was little left to sell into.
+                on-chain: confirmed · 0x3122896a… signed by the creator 0x0398b7… · Burn (v2 pair)
 
 2. Recorded live sessions (played back through the watcher, no key)
    AMC        46923 messages · 3 groups · alerts {"pool_pull":1,"group_selling":4,"bundle_exit":2}
@@ -68,9 +72,24 @@ $ npm run verify    # 2026-11-21T08:23Z, no CoinMarketCap key used
    bsc    BEA           confirmed ·   $70,163 · Burn (v2 pair)
    44/44 pulls confirmed on-chain: signed by the named wallet, succeeded, removed liquidity
 
-4. Put back afterwards (scripts/readd-check.ts, 2026-11-21)
+4. Base pulls (scripts/base-factory.ts), read back from Base's public RPC
+   base   UOFD          confirmed ·   $62,685 · Burn (v2 pair) · creator funded by 0x9bf4ef…
+   base   CONCONAI      confirmed ·   $61,986 · Burn (v2 pair) · creator funded by 0x9bf4ef…
+   base   Basecat       confirmed ·  $168,848 · Burn (v2 pair)
+   base   REBOOT        confirmed ·  $168,458 · Burn (v2 pair)
+   base   Basecat       confirmed ·  $169,514 · Burn (v2 pair)
+   base   SSR           confirmed ·   $62,310 · Burn (v2 pair) · creator funded by 0x9bf4ef…
+   base   REBOOT        confirmed ·  $169,120 · Burn (v2 pair)
+   base   BLESS         confirmed ·   $61,965 · Burn (v2 pair) · creator funded by 0x9bf4ef…
+   base   BIDEN         confirmed ·  $168,996 · Burn (v2 pair)
+   base   BIDEN         confirmed ·  $151,515 · Burn (v2 pair)
+   base   SI            confirmed ·  $167,148 · Burn (v2 pair)
+   base   VDINO         confirmed ·   $87,518 · method 0xdd46508f · creator funded by 0xf4ff6e…
+   12/12 pulls confirmed on-chain
+
+5. Put back afterwards (scripts/readd-check.ts, 2026-11-21)
    44 of 44 pulling wallets put nothing back into any pool of the coin
 
-51/51 pulls confirmed on-chain overall (recorded cases, live sessions and census)
+65/65 pulls confirmed on-chain overall (recorded cases, live sessions, the census and the Base check)
 
 all checks passed
