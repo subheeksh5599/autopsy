@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const census = JSON.parse(readFileSync(path.join(here, "..", "..", "docs", "census", "latest.json"), "utf8"));
+const readd = JSON.parse(readFileSync(path.join(here, "..", "..", "docs", "census", "readd-check.json"), "utf8")).summary;
+const registry = JSON.parse(readFileSync(path.join(here, "..", "..", "data", "pullers.json"), "utf8"));
 const s = census.summary;
 
 const counted = census.coins.filter((r) => !r.error && r.sellUsd >= 1000);
@@ -43,6 +45,12 @@ const out = {
   checked: s.onchain?.pulls ?? 0,
   calls: s.calls,
   credits: s.credits,
+  // Did any pulling wallet put the liquidity back afterwards? (scripts/readd-check.ts)
+  putBackChecked: readd.pulls,
+  putBackNone: readd.noReadd,
+  // Creators that emptied more than one coin in the census (data/pullers.json).
+  creators: registry.wallets,
+  repeatCreators: registry.walletsWithMoreThanOne,
   pulled,
 };
 

@@ -37,9 +37,20 @@ export const CensusWall = () => {
             <Column items={thirdColumn}  className="hidden lg:block " duration={34} />
           </div>
 
-          <p className="text-center text-sm text-black/50 pt-6 pb-24">
-            Each pull was read back from the chain&apos;s own public node: {data.confirmed} of {data.checked} were signed by the creator&apos;s wallet and really removed the liquidity.
-          </p>
+          <div className="grid gap-4 pt-10 pb-24 md:grid-cols-3 max-w-[960px] mx-auto">
+            <div className="card !max-w-none !p-6">
+              <div className="text-3xl font-bold tracking-tighter">{data.confirmed} of {data.checked}</div>
+              <p className="mt-2 text-sm text-black/60">pulls read back from the chain&apos;s own public node: signed by the creator&apos;s wallet, and they really removed the liquidity.</p>
+            </div>
+            <div className="card !max-w-none !p-6">
+              <div className="text-3xl font-bold tracking-tighter">{data.putBackNone === data.putBackChecked ? "None" : `${data.putBackChecked - data.putBackNone} of ${data.putBackChecked}`}</div>
+              <p className="mt-2 text-sm text-black/60">of the {data.putBackChecked} wallets put the liquidity back into any pool of the coin afterwards. Moved money is not taken money, so this was checked.</p>
+            </div>
+            <div className="card !max-w-none !p-6">
+              <div className="text-3xl font-bold tracking-tighter">{data.repeatCreators} of {data.creators}</div>
+              <p className="mt-2 text-sm text-black/60">creators emptied two coins within a day. Autopsy remembers them and warns you before you buy their next one.</p>
+            </div>
+          </div>
         </div>
     </section>
   );
