@@ -154,7 +154,8 @@ export async function handle(msg: Json): Promise<Json | null> {
 }
 
 // Run as a server when started directly.
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+// By name, not by comparing with import.meta.url: inside a bundle (dist/bot.mjs) every module shares one URL.
+if (process.argv[1] && /(^|[\\/])mcp\.(ts|js|mjs)$/.test(process.argv[1])) {
   console.error(`autopsy MCP server · ${key ? "keyed" : "keyless (no CMC_API_KEY): CoinMarketCap's public tier"} · ${TOOLS.length} tools`);
   const rl = createInterface({ input: process.stdin });
   rl.on("line", (line) => {

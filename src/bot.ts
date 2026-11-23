@@ -12,7 +12,6 @@
 //   /stop                            end this chat's watch
 //
 // The token only ever appears inside the request URL, and no URL is ever logged.
-import path from "node:path";
 import { Cmc } from "./cmc.js";
 import { CHAINS, loadEnv, normAddress } from "./env.js";
 import { handle } from "./mcp.js";
@@ -277,7 +276,7 @@ export function liveWatches(key: string): StartWatch {
 }
 
 // Run as a bot when started directly.
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && /(^|[\\/])bot\.(ts|js|mjs)$/.test(process.argv[1])) {
   loadEnv();
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) {
