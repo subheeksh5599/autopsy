@@ -43,7 +43,7 @@ YOUR LOSS  ≠  BAD LUCK  ≠  PROOF
 | Put back afterwards? | 0 of 44 pulling wallets re-added | `docs/census/readd-check.json` |
 | Landing page and dashboard (Overview · Autopsy · Real cases · Live watch · Census), with a wallet map | Working locally | `docs/screenshots/` |
 | Chains | Solana, BNB Chain, Base | Solana and BNB Chain exercised with real cases; Base wired, not yet exercised on a real case |
-| Hosted deployment | Not deployed yet | |
+| Hosted deployment | Live: [autopsy.187.127.137.136.sslip.io](https://autopsy.187.127.137.136.sslip.io) | A live ELON autopsy through the public API on 23 Nov 2026: same verdict and figures as the recording, 34 calls, 18 credits |
 
 ## The 20-second pitch
 
