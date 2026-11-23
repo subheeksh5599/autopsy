@@ -143,6 +143,37 @@ describe("telegram bot", () => {
     expect(t.urls.every((u) => u.startsWith(`https://api.telegram.org/bot${TOKEN}/`))).toBe(true);
   });
 
+  it("answers every wrong input with a usage line instead of a guess", async () => {
+    const t = telegram();
+    const snap = { token: { symbol: "X" }, chain: { name: "Solana" }, groups: [] } as unknown as Snapshot;
+    const bot = createBot({ token: TOKEN, fetch: t.fetch, startWatch: async () => ({ handle: { stop() {} }, snap }) });
+    const reply = async (text: string) => {
+      await bot.update({ update_id: 2, edited_message: { chat: { id: 9 }, text } });
+      return t.sent.at(-1)!.text;
+    };
+    expect(await reply("/stop")).toBe("No watch running in this chat.");
+    expect(await reply("/creator solana")).toMatch(/^Usage: \/creator/);
+    expect(await reply("/watch solana")).toMatch(/^Usage: \/watch/);
+    expect(await reply("/watch dogechain abc")).toMatch(/^unknown chain "dogechain"/);
+    expect(await reply("/watch bsc not-an-address")).toBe("That is not a BNB Chain address.");
+    expect(await reply("/case nope")).toMatch(/^no recorded case "nope"/);
+    expect(await reply("/frobnicate")).toMatch(/^Unknown command\./);
+    const before = t.sent.length;
+    await bot.update({ update_id: 3, message: { chat: { id: 9 } } });
+    await bot.update({ update_id: 4, message: { chat: { id: 9 }, text: "just chatting" } });
+    expect(t.sent.length).toBe(before);
+  });
+
+  it("a watch that fails to start frees its slot and says why", async () => {
+    const t = telegram();
+    const bot = createBot({ token: TOKEN, fetch: t.fetch, startWatch: async () => {
+      throw new Error("the coin has no trades this week");
+    } });
+    await bot.update(say("/watch solana 9oPyXKfsCmvB3ZGmF3r2Rzfbk8GZBVA2CNmuF1yUpump"));
+    expect(t.sent.at(-1)!.text).toBe("Could not start the watch: the coin has no trades this week");
+    expect(bot.watches.size).toBe(0);
+  });
+
   it("formats the census without inventing a field the file does not have", () => {
     const text = formatCensus({ ranAt: "2026-11-20T10:16:20Z", coinsCounted: 3, emptied: { coins: 1, share: 1 / 3, medianMinutesToPull: 5, takenFromBuyersUsd: 900 }, confirmedOnChain: null, putBackAfterwards: null, largest: [] });
     expect(text).toContain("1 emptied by their creator or linked wallets (33%), a median 5 min after launch, $900 taken");
