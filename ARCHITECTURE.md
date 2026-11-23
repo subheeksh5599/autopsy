@@ -33,7 +33,9 @@ Autopsy is one TypeScript engine with five front doors: a terminal command, an H
 | `src/sources.ts` | Token facts (creator, first trade), top holders with funding source and time, single-holder lookups, liquidity changes with the coins' total pool liquidity (`tlu`), exchange wallets (live, or the committed snapshot without a key), and holder records the watcher saved while wallets still held | `cmc.ts` |
 | `src/cluster.ts` | Decides which wallets are one person from strong links only (same funder within six hours, funded by a member, a small launch bundle, the creator), keeping the reason for every link; exchange funders link nobody | pure |
 | `src/pullers.ts` | The creator's record: confirmed pulls from the census and earlier autopsies, matched by the creator's wallet or by the wallet that funded it | `data/pullers.json`, `.autopsy/pullers.jsonl` |
-| `src/autopsy.ts` | One loss, end to end: your trades, your position (capped by what the pools can pay), the selling while you bought, groups, pulls and put-backs, the creator's record, the verdict and its sentence | all of the above |
+| `src/funding.ts` | A wallet's first funder read from the chain, for creators CoinMarketCap holds no funding record for: binary search over historical balances on EVM, the oldest signature on Solana | public RPC, `data/funders.json`, `.autopsy/funders.json` |
+| `src/census-rule.ts` | The census rule (which coins count, which are emptied) and the headline figures, in one place for every surface | pure |
+| `src/autopsy.ts` | One loss, end to end: your trades, your position (capped by what the pools can pay), the selling while you bought, groups, pulls and put-backs, the creator's record, the verdict and its sentence, including a group that sold into you before a pull (`exitToo`) | all of the above |
 | `src/discover.ts` | The groups for a coin, for the watcher | `sources.ts`, `cluster.ts` |
 | `src/watcher.ts` | Live rules over the stream: group selling, creator selling, pool pulls, the launch bundle leaving, a creator with a record, your own trades; catches up from REST when the stream is quiet; stops at a credit cap | `stream.ts`, `discover.ts` |
 | `src/verify.ts` | Reads a claimed pull back from Solana, BNB Chain or Base public RPC: the named wallet signed it, it succeeded, it removed liquidity | public RPC |
@@ -58,6 +60,7 @@ Autopsy is one TypeScript engine with five front doors: a terminal command, an H
 | `docs/census/base-*.json` | The Base census and the funder check behind its pulls | yes |
 | `docs/census/readd-check.json` | Did any pulling wallet put the liquidity back | yes |
 | `data/pullers.json` | The creator's record, built by `scripts/pullers.ts` from confirmed pulls only | yes |
+| `data/funders.json` | First funders read from the chain by the scripts, so every replay sees the same funder | yes |
 | `data/exchange-wallets.json` | Exchange wallets, so a keyless run still never links through an exchange | yes |
 | `.autopsy/` | What a running copy learns: pulls found live, holder records saved during watches, watch logs | no |
 
