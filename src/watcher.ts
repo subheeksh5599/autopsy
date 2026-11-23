@@ -13,6 +13,7 @@ import { liquidityChanges, saveFacts, topHolders } from "./sources.js";
 import type { Push, Source, StreamStats } from "./stream.js";
 import { fetchSwaps, normalize, type Swap } from "./swaps.js";
 import { relatedPulls } from "./pullers.js";
+import { knownFunder } from "./funding.js";
 import { readFileSync } from "node:fs";
 import { EXCHANGE_SNAPSHOT } from "./sources.js";
 
@@ -129,7 +130,7 @@ export class Watcher extends EventEmitter {
     // Before anything trades: has this coin's creator emptied a pool before?
     // ...or wallets set up by the creator's own funder (exchange wallets on the committed list tie nobody).
     const creator = this.d.token.creator;
-    const funder = creator ? (this.d.facts.get(creator)?.fundingSource ?? null) : null;
+    const funder = creator ? (this.d.facts.get(creator)?.fundingSource ?? knownFunder(this.d.chain.platform, creator)?.funder ?? null) : null;
     const past = relatedPulls(this.d.chain.platform, creator, funder, exchangeSnapshot()).filter((p) => !sameAddress(p.token, this.d.token.address));
     if (past.length) {
       const last = past[past.length - 1]!;

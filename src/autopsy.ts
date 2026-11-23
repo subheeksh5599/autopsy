@@ -8,7 +8,8 @@ import { sumStats, walletStats, type WalletStats } from "./actors.js";
 import { groupWallets, type Group, type HolderFacts } from "./cluster.js";
 import { exchangeWallets, holderDetail, liquidityList, savedFacts, tokenInfo, topHolders, type LiquidityChange, type TokenInfo } from "./sources.js";
 import { fetchSwaps, type Swap } from "./swaps.js";
-import { learnPull, pastPulls, relatedPulls, type RelatedPull } from "./pullers.js";
+import { fundersOnRecord, learnPull, pastPulls, relatedPulls, type RelatedPull } from "./pullers.js";
+import { chainFunder, knownFunder, rememberFunder } from "./funding.js";
 
 /** CoinMarketCap keeps about a week of swaps. */
 export const HISTORY_MS = 7 * 86_400_000;
@@ -317,7 +318,9 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
     }
   } else if (isExit && top) {
     const who = top.hasCreator ? `the coin's creator and ${top.wallets.length - 1} linked wallet${top.wallets.length === 2 ? "" : "s"}` : `${top.wallets.length} wallets that look like one person`;
-    const entry = top.total.avgBuy && youAvg ? ` They bought at ${(youAvg / top.total.avgBuy).toFixed(1)}× cheaper than you and` : " They";
+    // "Cheaper" only when it is: a group that paid about what you paid gets no such clause.
+    const ratio = top.total.avgBuy && youAvg ? youAvg / top.total.avgBuy : null;
+    const entry = ratio !== null && ratio >= 1.5 ? ` They bought ${ratio.toFixed(1)}× cheaper than you and` : " They";
     headline = `You weren't unlucky, you were someone's exit. While you were buying, ${pct(top.shareOfSelling)} of everything sold came from ${who}.${entry} made ${usd(top.total.realized)} on this coin.`;
   } else if (top && top.shareOfSelling >= 0.05) {
     headline = `No single group was selling to you. The biggest linked group made ${pct(top.shareOfSelling)} of the selling while you bought, below the ${pct(EXIT_SHARE)} this calls a hidden seller; the selling came from many unrelated wallets.`;
@@ -339,7 +342,16 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
   r.poolNowUsd = poolNowUsd;
   r.exitToo = isPull && isExit && top ? { group: top.id, wallets: top.wallets.length, hasCreator: top.hasCreator, shareOfSelling: top.shareOfSelling, soldUsd: top.soldInWindowUsd, realizedUsd: top.total.realized } : null;
   // The creator's record, widened to the wallets its own funder set up.
-  const creatorFunder = info.creator ? (facts.get(info.creator)?.fundingSource ?? null) : null;
+  // CoinMarketCap's record first, then one Autopsy already read from the chain; a live run reads the chain
+  // itself when the record has funder-linked pulls on this chain to match against. Replays never call out.
+  let creatorFunder = info.creator ? (facts.get(info.creator)?.fundingSource ?? knownFunder(chain.platform, info.creator)?.funder ?? null) : null;
+  if (!creatorFunder && info.creator && !cmc.replaying && fundersOnRecord(chain.platform)) {
+    const f = await Promise.race([chainFunder(chain.platform, info.creator).catch(() => null), new Promise<null>((ok) => setTimeout(() => ok(null), 45_000).unref())]);
+    if (f) {
+      creatorFunder = f.funder;
+      rememberFunder(chain.platform, f);
+    }
+  }
   r.creatorHistory = relatedPulls(chain.platform, info.creator, creatorFunder, exchanges).filter((p) => !sameAddress(p.token, token));
   // A live finding is remembered, so the creator's next coin is flagged. Replays never write.
   if (isPull && !cmc.replaying && insiderPulls[0]) {

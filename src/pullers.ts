@@ -82,6 +82,11 @@ export function relatedPulls(platform: string, creator: string | null | undefine
   return [...own, ...kin].sort((a, b) => a.ts - b.ts);
 }
 
+/** Whether any pull on record on this chain carries its funder: only then is a creator's funder worth looking up. */
+export function fundersOnRecord(platform: string, rows = read()): boolean {
+  return rows.some((r) => r.platform === platform && !!r.funder);
+}
+
 /** Remembers a pull a live autopsy found, so the next coin by the same wallet is flagged. */
 export function learnPull(p: Omit<PastPull, "source">): void {
   if (pastPulls(p.platform, p.wallet).some((x) => norm(x.token) === norm(p.token))) return;
