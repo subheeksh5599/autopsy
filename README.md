@@ -4,7 +4,7 @@
 
 ### Paste the meme coin you lost money on and your wallet. Autopsy tells you who took it, and links every transaction.
 
-![Tests](https://img.shields.io/badge/tests-109%20passing-2ecc71)
+![Tests](https://img.shields.io/badge/tests-120%20passing-2ecc71)
 ![Coverage](https://img.shields.io/badge/coverage-92%25%20lines%2C%20gated%20in%20CI-2ecc71)
 ![On-chain](https://img.shields.io/badge/pulls%20confirmed%20on--chain-65%2F65-ff4d00)
 ![Put back](https://img.shields.io/badge/pulls%20put%20back-0%20of%2044-ff4d00)
@@ -39,13 +39,13 @@ THE CHAIN     says it happened
 | Surface | Status | The evidence |
 |---|---|---|
 | Hosted site | Live at [autopsy.187.127.137.136.sslip.io](https://autopsy.187.127.137.136.sslip.io) | A live ELON autopsy through the public API on 23 Nov 2026 gave the recorded verdict and figures: 34 calls, 18 credits |
-| Autopsy (paste coin + wallet) | Working, live and replay | 7 real recorded cases on all three chains in `fixtures/`, replayed by `test/replay.test.ts` |
+| Autopsy (paste coin + wallet) | Working, live and replay | 8 real recorded cases on all three chains, every verdict among them, in `fixtures/`, replayed by `test/replay.test.ts` |
 | With no API key | Working | The ELON autopsy on the keyless `/public-api` matched the keyed recording: 27 calls, `docs/proof/keyless-elon.txt` |
-| The creator's record | Working, by wallet and by funder | 55 confirmed pulls by 51 wallets in `data/pullers.json`; the SLOP and UOFD cases show both matches |
+| The creator's record | Working, by wallet and by funder | 55 confirmed pulls by 51 wallets in `data/pullers.json`; funders from CoinMarketCap or, when it has none, from the chain; the SLOP, UOFD and Basecat cases show it |
 | Live watch over the WebSocket | Working | 3 sessions recorded at launch, a creator pull alerted in each, replayed by `test/session.test.ts` |
 | Telegram bot | Live as [@autopsy567_bot](https://t.me/autopsy567_bot) | `/check`, `/creator`, `/census`, `/case`, `/watch`; `src/bot.ts`, `test/bot.test.ts` |
 | Tools for AI agents (MCP) | Working | `src/mcp.ts`; the protocol exchange in `docs/proof/mcp-transcript.jsonl` |
-| Census of new coins | Solana and BNB Chain, 65 coins, 20 Nov 2026; Base, 29 coins, 23 Nov 2026 | `docs/census/latest.json`, `docs/census/base-2026-11-23.json`, `docs/census/base-factory.json` |
+| Census of new coins | Solana and BNB Chain: 44 of 65 emptied, 20 Nov 2026. Base: 11 of 29 emptied, 23 Nov 2026 | `docs/census/latest.json`, `docs/census/base-2026-11-23.json`, `docs/census/base-factory.json` |
 | On-chain confirmation | 65 of 65 pulls | `npm run verify`, output in `docs/proof/verify.txt` |
 | Put back afterwards? | 0 of 44 pulling wallets re-added | `docs/census/readd-check.json` |
 
@@ -107,11 +107,11 @@ On 20 November 2026 Autopsy read 65 coins that CoinMarketCap listed as new on So
 | **44 of 44** | pulling wallets put nothing back into any pool of the coin afterwards. Liquidity that comes back is a rebalance, not a theft, so this was checked rather than assumed |
 | **4 of 40** | creators emptied two coins within a day, the second minutes or hours after the first |
 
-The surprise was which mechanism dominates. Going in, I expected the villain to be a cluster of insider wallets dumping on buyers. The data says the common case is simpler and faster: the creator seeds the pool, waits a few minutes for buyers, and takes the pool back. Insider dumping exists (one live session caught 94 wallets set up by a single wallet within two seconds selling $120,706 in five minutes), but it rarely comes alone. A hunt over 25 Solana coins under 90 minutes old found linked groups selling on 16 of them; of the 36 buyers it checked who bought while those groups sold, 33 also lost the pool to the creator.
+The surprise was which mechanism dominates. Going in, I expected the villain to be a cluster of insider wallets dumping on buyers. The data says the common case is simpler and faster: the creator seeds the pool, waits a few minutes for buyers, and takes the pool back. Insider dumping exists (one live session caught 94 wallets set up by a single wallet within two seconds selling $120,706 in five minutes), but it rarely comes alone. A hunt over 25 Solana coins under 90 minutes old found linked groups selling on 16 of them; of the 36 buyers it checked who bought while those groups sold, 33 also lost the pool to the creator. When both happen, the report now names both. A second hunt found the pure case: on IMAGINE, the creator and 19 linked wallets (15 tagged as its launch bundle) made 65% of the selling while a buyer bought, one of them $72,653 alone, and nobody touched the pool.
 
-**Base works differently.** On 23 November the same sample on Base listed 29 coins. 14 were spam tokens reporting between $2 million and $1.6 billion of liquidity put in. Of the rest, 11 were emptied by their creator a median 35 minutes after launch, $828,512 beyond what went in, and they look like one operation: every creator is a fresh wallet, every pool starts with about $26k or about $69k, and four of the creators were funded by the same wallet, `0x9bf4…2c11`, 19 to 23 seconds before each launch. The buyers on those coins never got to sell, so the census rule, which only counts a coin with $1,000 of early selling, counted none of them. That is a blind spot in the rule, not in the data, and it is why the creator's record now matches on the funder as well as the wallet.
+**Base works differently.** On 23 November the same sample on Base listed 29 coins. 14 were spam tokens reporting between $2 million and $1.6 billion of liquidity put in. Of the rest, 11 were emptied by their creator a median 35 minutes after launch, $828,512 beyond what went in, and every one traces to one of two wallets. Each creator is a fresh wallet, funded 19 to 24 seconds before its launch: four by `0x9bf4…2c11`, each pool starting at about $26k, and seven by `0xb34c…7090`, each starting at about $69k. CoinMarketCap had a funding record for the first four; the other seven creators hold nothing now, so their funder was read from the chain itself, and the method gave the same answer as CoinMarketCap on the four it could check. The two funders have sent 3,720 and 1,476 transactions, so these 11 coins are likely a small part of what they set up. The buyers on these coins never got to sell, which hid them from the first version of the census rule; see [What I got wrong](#what-i-got-wrong-dated-and-kept).
 
-The full tables, with the pull transaction for every coin, are in `docs/census/` and on the site's Census page. 1,539 CoinMarketCap calls and 976 credits for the first census, 44 more for the put-back check, 130 for the Base census.
+The full tables, with the pull transaction for every coin, are in `docs/census/` and on the site's Census page. 1,539 CoinMarketCap calls and 976 credits for the first census, 44 more for the put-back check, 130 for the Base census, and 761 to recount both under the corrected rule.
 
 ## ▶ See it in one command
 
@@ -152,7 +152,7 @@ The ELON autopsy run this way on 21 Nov 2026 gave the same verdict and the same 
 Every pull Autopsy has confirmed on the chain goes into `data/pullers.json` with its wallet, its transaction and, where CoinMarketCap has it, the wallet that funded the puller. Live autopsies add what they find to `.autopsy/pullers.jsonl`. A coin's creator is matched two ways:
 
 - **by wallet**: the creator itself emptied a pool before. 4 of 51 creators on record did it twice within a day; SLOP's creator emptied Artificial at 04:14 UTC and SLOP at 04:20;
-- **by funder**: the wallet that funded the creator also funded other creators who emptied pools. An operator who makes a new wallet for every coin is still one funder. A funder on CoinMarketCap's exchange list ties nobody.
+- **by funder**: the wallet that funded the creator also funded other creators who emptied pools. An operator who makes a new wallet for every coin is still one funder. The funder comes from CoinMarketCap's holder record, or, when it has none because the creator holds nothing, from the chain: the first block the wallet had a balance and the transfer into it (`src/funding.ts`, public RPC only). A funder on CoinMarketCap's exchange list ties nobody.
 
 The UOFD buyer's report, from a real Base loss on 23 Nov 2026:
 
@@ -349,7 +349,7 @@ Each module, the five front doors and the limits each one enforces, and what is 
 6. **Groups.** The linker joins wallets that are one person and keeps the reason for each link.
 7. **The pool.** Every liquidity removal after your first buy, what the same wallets had put in before it, and what they put back into any pool of the coin afterwards.
 8. **The creator's record.** Earlier pulls by the creator's wallet, or by other creators its funder set up.
-9. **Verdict.** `PULLED` when the creator or a linked group removed at least $200 after you bought and did not put 70% or more of it back. Otherwise `EXIT` when one group made at least 30% of the selling while you bought (15% when the creator is in it) and made a profit. Otherwise `NO_HIDDEN_SELLER`. Then the sentence, the timeline and the price line, extended to the pull when it came later.
+9. **Verdict.** `PULLED` when the creator or a linked group removed at least $200 after you bought and did not put 70% or more of it back. Otherwise `EXIT` when one group made at least 30% of the selling while you bought (15% when the creator is in it) and made a profit. Otherwise `NO_HIDDEN_SELLER`. When the pool was emptied and the `EXIT` rule also holds, the verdict stays `PULLED`, because the pull took the money, and the sentence adds who was selling to you before it. Then the timeline and the price line, extended to the pull when it came later.
 
 ## Who counts as one person
 
@@ -378,11 +378,15 @@ Each module, the five front doors and the limits each one enforces, and what is 
 | The grouping rules hold on every generated funding graph | `src/cluster.ts` | `never puts a wallet in two groups, never makes a group of one, and ties every member by a strong link` |
 | A negative answer is given when it is true | `src/autopsy.ts` | `Dot: lost to the market, not to a hidden seller, and says so` |
 | An exit is named only above the share threshold | `src/autopsy.ts` | `does not call it an exit when the group's share of the selling is small` |
+| A real exit is told as one, with every member's reason | `src/autopsy.ts` | `IMAGINE on Solana: a real EXIT, the creator and its launch bundle selling into the buyer` |
+| A pull does not hide the group that sold into you first | `src/autopsy.ts` | `names both when the pool was emptied and a linked group had also sold into your buys` |
 | Liquidity that came back is not a pull | `src/autopsy.ts` | `does not call it emptied when the same wallet puts most of it back into another pool of the coin` |
 | Tokens in an emptied pool are not counted at the last price | `src/autopsy.ts` | `FIONA: tokens left in the emptied pool are counted at what it can pay, so the loss is the money put in` |
 | The verdict rule holds on every generated pool history | `src/autopsy.ts` | `says PULLED exactly when the creator took out at least the minimum after your first buy and did not put most of it back` |
 | A new wallet per coin is still one operator; an exchange funder ties nobody | `src/pullers.ts` | `ties a creator to pulls by other wallets its own funder set up, but never through an exchange wallet` |
 | The funder match holds on a real loss | `src/autopsy.ts` | `UOFD on Base: three other creators set up by the same funder had emptied pools the same way` |
+| A funder missing from CoinMarketCap is read from the chain, never guessed | `src/funding.ts` | `finds the block a wallet was first funded in and names the sender (EVM)`; `returns nothing for a wallet that was never funded, rather than guessing` |
+| Every published census figure is the one rule applied to the committed rows | `src/census-rule.ts` | `are the rule applied to the committed rows: 44 of 65 on Solana and BNB Chain, 11 of 29 on Base` |
 | A creator's record is shown before anything trades | `src/watcher.ts` | `warns before anything trades when the coin's creator has emptied pools before` |
 | Live pulls raise an alert | `src/watcher.ts` | `HUBLEND: the creator's $104,341 pool withdrawal raises a pool_pull alert as it streams in` |
 | A watch cannot drain the plan | `src/watcher.ts` | `stops itself at its credit cap` |
@@ -430,12 +434,14 @@ Eighteen findings about the live API, keyed and keyless, and what Autopsy does a
 - **A removal on its own row can be a rebalance.** Liquidity removed and put back into another pool within hours looks like a rug if you only read the removal. So every census pull was followed up: none of the 44 wallets put anything back, and the verdict now requires that, with a 70% rule and tests generated over 300 pool histories.
 - **The keyless tier is not the keyed API minus the key.** It refuses dated swap queries outright. Walking the cursor from the nearer end of the week gets the same rows; the first keyless ELON run matched the keyed recording figure for figure.
 - **The evidence fades on a timer.** The census flagged QUIN, where 3 linked wallets did 70% of the early selling. Three days later, discovery found no group at all: the wallets had sold out and their funding records were gone. That is why the watcher saves holder records while wallets still hold, and why a real `EXIT` can only be caught on a coin that is minutes old.
-- **One operator, a new wallet per coin.** On Base, eleven pools were emptied the same way by eleven different creators, so matching on the creator's wallet found nothing. Four of those creators shared one funder. The creator's record now matches on the funder too, and an exchange funder never counts.
+- **One operator, a new wallet per coin.** On Base, eleven pools were emptied the same way by eleven different creators, so matching on the creator's wallet found nothing. CoinMarketCap gave a funder for four of them; the chain gave the other seven, and all eleven came down to two wallets. The creator's record now matches on the funder too, and an exchange funder never counts.
+- **A group shrinks while you watch it.** IMAGINE's group read as the creator and 52 linked wallets on the first autopsy, 46 on the second, and 19 half an hour later, as members sold out and their funding records went with them. The verdict held each time, because the members that were left still made most of the selling.
 - **Volume sort was ignored.** The new-coins list accepted `sortBy` on volume and silently ignored it. The census selects with the `filter` object instead, and samples four age bands so it is not only the newest launches.
 
 ## What I got wrong, dated and kept
 
-- **23 Nov 2026: the census rule hid a whole pattern.** It counts a coin only with $1,000 of early selling, so it reported 0 of 17 Base coins emptied while 11 had been. The buyers on those coins never got to sell. The Base pulls are now read separately (`scripts/base-factory.ts`), each confirmed on the chain.
+- **23 Nov 2026: the census rule hid a whole pattern.** It counted a coin only with $1,000 of early selling, so it reported 0 of 17 Base coins emptied while 11 had been: the buyers on those coins never got to sell. The rule now counts a coin when buyers put $1,000 in or someone took $1,000 out, it lives in one module (`src/census-rule.ts`) that every surface uses, and `scripts/census-recount.ts` re-applied it to both files. Solana and BNB Chain stayed at 44 of 65; Base became 11 of 29.
+- **23 Nov 2026: "bought at 1.0× cheaper than you".** The exit sentence compared entry prices even when the group paid what the buyer paid. The clause now appears only when the group bought at least 1.5 times cheaper.
 - **21 Nov 2026: a loss was reported as a gain.** FIONA's buyer put in $1,448 and got nothing back, but the report valued the tokens left over at the last traded price ($1,828) and called it a $379 gain. The pool held $0.0004. Held tokens are now valued at what the pools could pay, capped at half of `tlu`; pinned by `FIONA: tokens left in the emptied pool are counted at what it can pay, so the loss is the money put in`.
 - **21 Nov 2026: a test wrote into the real data folder.** The synthetic pull market "learned" its fake creator into `.autopsy/pullers.jsonl`, and the next test file's watcher then saw a known puller. Every test file now gets its own empty data folder (`test/setup.ts`); pinned by `remembers a pull a live autopsy found, once, in the data folder tests are given`.
 - **21 Nov 2026: the secret scanner flagged 183 coin addresses.** Census rows store an address in a field named `token`, which the generic API-key rule reads as a credential. The allowance in `.gitleaks.toml` admits only a Solana or EVM address in that field; a made-up key under `api_key` and a non-address under `token` were both checked to still fail.
@@ -449,16 +455,17 @@ Eighteen findings about the live API, keyed and keyless, and what Autopsy does a
 | Autopsy on BNB Chain | Real case | `fixtures/elon`; `test/replay.test.ts` |
 | Autopsy on Base | Real cases | `fixtures/basecat`, `fixtures/uofd`; `test/replay.test.ts` |
 | Autopsy with no key | Live run, matched the keyed recording | `docs/proof/keyless-elon.txt`; `test/keyless.test.ts` |
-| `EXIT` verdict (a group sold into you) | Rule tested on a synthetic market; no real case yet, because on real coins the same buyers were also caught by a pull | `test/verdicts.test.ts`; `docs/proof/exit-hunt.txt` |
+| `EXIT` verdict (a group sold into you) | Real case: IMAGINE, 23 Nov 2026. The buyer lost only $13, having sold most of the position; the evidence is the group | `fixtures/imagine`; `test/replay.test.ts`; `docs/proof/exit-hunt-2.txt` |
+| A pull and an exit on the same coin | Both named; tested on a synthetic market | `test/verdicts.test.ts`; `docs/proof/exit-hunt.txt` |
 | The creator's record, by wallet | From the census; shown in autopsies, watches, the bot and the tools | `data/pullers.json`; `test/surfaces.test.ts`, `test/watcher.test.ts` |
-| The creator's record, by funder | Real case on Base | `fixtures/uofd`; `test/surfaces.test.ts`, `test/replay.test.ts` |
+| The creator's record, by funder | Real cases on Base, from CoinMarketCap's record (UOFD) and from the chain (Basecat) | `fixtures/uofd`, `fixtures/basecat`, `data/funders.json`; `test/replay.test.ts`, `test/funding.test.ts` |
 | Live watch, all four alert kinds | Real sessions | `fixtures/watch-*`; `test/session.test.ts`, `test/watcher.test.ts` |
 | Live autopsy through the HTTP API | Run on the hosted copy, 23 Nov 2026: `PULLED`, 34 calls, 18 credits | `GET /api/autopsy` |
 | Live watch through the HTTP API | 45 s on a busy Solana coin: 1,297 messages, 10 subscriptions, 32 credits | `POST /api/watch` |
 | Telegram bot | Live; every command tested against a fake Telegram | `src/bot.ts`; `test/bot.test.ts` |
 | Watch warnings to a fixed chat or a webhook | Tested against a fake endpoint | `src/notify.ts`; `test/surfaces.test.ts` |
 | MCP tools | Working over stdio | `docs/proof/mcp-transcript.jsonl`; `test/surfaces.test.ts` |
-| Census | 65 coins on 20 Nov 2026; 29 Base coins on 23 Nov 2026 | `docs/census/latest.json`, `docs/census/base-2026-11-23.json` |
+| Census | 44 of 65 emptied on 20 Nov 2026; 11 of 29 Base coins on 23 Nov 2026; both recounted under the corrected rule | `docs/census/latest.json`, `docs/census/base-2026-11-23.json` |
 | On-chain confirmation | 65 of 65 pulls | `docs/proof/verify.txt` |
 | Put back afterwards | 0 of 44 | `docs/census/readd-check.json` |
 | Hosted deployment | Live on a VPS behind Caddy (HTTPS), the bundled server and the bot under pm2 | https://autopsy.187.127.137.136.sslip.io |
@@ -472,6 +479,7 @@ Eighteen findings about the live API, keyed and keyless, and what Autopsy does a
 | The insiders sell out so their funding record vanishes | The watcher saves holder records while they still hold (`.autopsy/holders/`), and the autopsy says when evidence is missing instead of guessing |
 | A creator launches again under a new name | The record follows the wallet, not the name: SLOP's creator is flagged from Artificial |
 | An operator uses a fresh wallet for every coin | The record follows the funder too: UOFD's creator is new, its funder set up three earlier creators who emptied pools |
+| The operator's creators sell out so CoinMarketCap forgets who funded them | The funder is read from the chain instead: Basecat's creator holds nothing, and the chain still names `0xb34c…7090` |
 | A creator pulls, then puts it back to look clean | The put-back check sees the re-add in any pool of the coin; 70% or more back is a move, not a pull |
 | A public deployment gets spammed to burn the API plan | Six autopsies a minute per address, a ten-minute result cache, three live watches at most, and a credit cap per watch (`WATCH_CREDIT_CAP`, default 300) |
 | The bot gets spammed for the same reason | Three live lookups per chat every 10 minutes, 40 an hour in total, two watches at once, 30 minutes each |
@@ -496,8 +504,9 @@ Eighteen findings about the live API, keyed and keyless, and what Autopsy does a
 ## Limitations
 
 - **Seven days.** CoinMarketCap's swap history covers about a week, so older losses get "no trades found".
-- **Funding records vanish on exit.** A wallet that sold out has no funding record, so it can only be tied to a group through the creator or a record the watcher saved while it held. The report says how many sellers this affected. It also limits the funder match: 7 of the 11 Base creators hold nothing and have no funder on record.
-- **`EXIT` has no recorded real case.** The rule is tested on a synthetic market served through a fake API. A hunt over 25 Solana coins 15 to 90 minutes old (`docs/proof/exit-hunt.txt`, 1,863 credits) found a linked group selling on 16 of them and ran 36 autopsies on buyers who bought in those minutes: 33 came back `PULLED`, because the creator emptied the pool as well, and 3 `NO_HIDDEN_SELLER`. On these coins insider selling arrives with a pull, and the pull is what the verdict names.
+- **Funding records vanish on exit.** A wallet that sold out has no funding record, so it can only be tied to a group through the creator or a record the watcher saved while it held. The report says how many sellers this affected. For the creator alone, the funder is read from the chain instead; doing that for every seller would cost about 18 seconds of public RPC each, so it is not done.
+- **`EXIT` is rare on real coins.** The first hunt (`docs/proof/exit-hunt.txt`, 25 coins, 36 autopsies) found none: 33 of those buyers had also lost the pool to the creator. The second found IMAGINE, and its buyer lost only $13. A real `EXIT` with a large loss is still not on record.
+- **A chain lookup reads one hop.** The funder is the wallet that sent the creator its first funds. Two funders that were themselves funded by one wallet are reported as two.
 - **Top 100 holders.** Holder data comes from the top 100 plus the biggest sellers and pool movers, looked up one by one; small wallets outside those are not checked.
 - **Window cap.** The busiest coins can have more than 6,000 swaps around a buy; the report says when it stopped reading.
 - **Thresholds are choices.** $200 for a pull, 30% for an exit, six hours for one sitting, 20 for a usable bundle tag. They are constants at the top of `src/autopsy.ts` and `src/cluster.ts`.
@@ -544,6 +553,8 @@ src/
   sources.ts      token, holders, liquidity, exchange wallets, saved holder records
   cluster.ts      who counts as one person
   pullers.ts      the creator's record, by wallet and by funder
+  funding.ts      a wallet's first funder, read from the chain
+  census-rule.ts  the census rule, used by every surface
   autopsy.ts      the verdict
   discover.ts     groups for a coin (watcher, census)
   watcher.ts      live alert rules
@@ -556,6 +567,7 @@ src/
   watch.ts        npm run watch
 scripts/
   census.ts       the census
+  census-recount.ts  re-apply the census rule to a committed census
   base-factory.ts the Base pulls: who funded each creator, each pull read back from Base
   verify.ts       npm run verify
   readd-check.ts  did any pulling wallet put the liquidity back?
@@ -565,9 +577,9 @@ scripts/
   rerecord.ts     re-record every case after a change
   catch-launch.ts record live sessions on coins as they launch
   find-cases.ts, find-victims.ts, victims-of.ts, exit-candidates.ts, active.ts, busiest.ts, capture.ts   finding real cases and live coins
-test/             109 tests, see below
-fixtures/         7 recorded cases, 3 recorded live sessions
-data/             the creator's record, the exchange-wallet snapshot
+test/             120 tests, see below
+fixtures/         8 recorded cases, 3 recorded live sessions
+data/             the creator's record, funders read from the chain, the exchange-wallet snapshot
 docs/             the rules (SPEC.md), proof, census, API feedback, screenshots
 landing/          the landing page (Next.js, static export)
 dashboard/        the dashboard (Vite, React, shadcn/ui)
@@ -586,7 +598,8 @@ dashboard/        the dashboard (Vite, React, shadcn/ui)
 | `npm run bot` | The Telegram bot (needs `TELEGRAM_BOT_TOKEN`) |
 | `npm run mcp` | The MCP server on stdio |
 | `npm run census -- [chains=solana,bsc] [coins per chain=60] [hours=2]` | Run the census; `CENSUS_NAME=base-2026-11-23` writes `docs/census/base-2026-11-23.json` and leaves `latest.json` alone |
-| `npx tsx scripts/base-factory.ts` | Who funded each creator behind the Base pulls, each pull read back from Base |
+| `npx tsx scripts/base-factory.ts` | Who funded each creator behind the Base pulls (CoinMarketCap, or the chain), each pull read back from Base |
+| `npx tsx scripts/census-recount.ts [file]` | Re-apply the census rule to a committed census, filling in each coin's early buying |
 | `npm run verify [-- --no-chain]` | Replay everything; read every pull back from the chain |
 | `npx tsx scripts/readd-check.ts` | The put-back check over every census pull (one call per coin) |
 | `npm run pullers` | Rebuild `data/pullers.json` from the confirmed pulls |
@@ -605,25 +618,26 @@ The hosted copy runs on a VPS. Caddy terminates HTTPS for `autopsy.187.127.137.1
 
 ```
 $ npm test
- Test Files  11 passed (11)
-      Tests  109 passed (109)
+ Test Files  12 passed (12)
+      Tests  120 passed (120)
 ```
 
 | File | Tests | Covers |
 |---|---|---|
+| `test/surfaces.test.ts` | 23 | The creator's record by wallet and by funder, the census rule and its mirrors, the published census figures re-derived from the rows, the MCP server and its boundary, Telegram and webhook warnings, the committed data, settings |
 | `test/engine.test.ts` | 21 | Swap reading on real REST rows and real stream pushes, profit, every linking rule (two from real false positives), recording and replay order, retries, the key guard |
-| `test/surfaces.test.ts` | 21 | The creator's record by wallet and by funder, the MCP server and its boundary, Telegram and webhook warnings, the committed data, settings |
 | `test/bot.test.ts` | 11 | The bot against a fake Telegram: every command, the refusals, rate limits, watch slots, long polling, the token never logged |
 | `test/watcher.test.ts` | 11 | Subscriptions, every alert kind, duplicates, thresholds, per-wallet profit, the credit cap, the creator's-record warning |
-| `test/replay.test.ts` | 9 | The seven real cases end to end, plus bad input |
-| `test/verdicts.test.ts` | 9 | `EXIT` on a synthetic market; pulls, put-backs and pool-capped holdings |
+| `test/replay.test.ts` | 10 | The eight real cases end to end, every verdict among them, plus bad input |
+| `test/verdicts.test.ts` | 10 | `EXIT` on a synthetic market; pulls, put-backs, a pull and an exit together, pool-capped holdings |
 | `test/keyless.test.ts` | 8 | The keyless tier's real limits: no key header, no dated queries, the cursor walk both ways, throttle backoff, the snapshot, a full keyless autopsy |
 | `test/server.test.ts` | 8 | The HTTP server started for real: every route, path traversal, SSE playback, body size |
+| `test/funding.test.ts` | 7 | A first funder read from a fake chain: the binary search, a wallet that spent everything, a batch sender, never funded, Solana's paging, retries, the kept lookups |
 | `test/verify.test.ts` | 6 | The on-chain check on Solana and EVM answers: signer, failure, errors, rate limits |
 | `test/properties.test.ts` | 3 | Generated inputs: 2,000 funding graphs, 1,000 shuffles, 300 pool histories |
 | `test/session.test.ts` | 2 | Two real live sessions played back through the watcher |
 
-Coverage of the engine (`src/`, without the terminal entry points, the server and the WebSocket client, which `test/server.test.ts` and the recorded sessions run as real processes): 92% of lines, 88% of statements, 76% of branches, gated in `vitest.config.ts`. CI runs the type checks, the tests with the gate, `npm run verify -- --no-chain`, `npm run check`, a request against the bundled server, both site builds, and a gitleaks scan of every commit.
+Coverage of the engine (`src/`, without the terminal entry points, the server and the WebSocket client, which `test/server.test.ts` and the recorded sessions run as real processes): 92% of lines, 89% of statements, 78% of branches, gated in `vitest.config.ts`. CI runs the type checks, the tests with the gate, `npm run verify -- --no-chain`, `npm run check`, a request against the bundled server, both site builds, and a gitleaks scan of every commit.
 
 ## License
 
