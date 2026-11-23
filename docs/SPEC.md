@@ -57,6 +57,19 @@ When the pulling wallets did put most of it back, the report says so in a note a
 
 A coin counts when it had at least $1,000 of selling in its first hours. It is **emptied** when the creator or wallets linked to it removed at least $200 of liquidity **and** at least as much as they had put in (`scripts/census.ts`). Every emptied coin's pull is then read back from the chain (`scripts/verify.ts`), and each pulling wallet is checked for liquidity put back afterwards (`scripts/readd-check.ts`).
 
+## The creator's record
+
+A pull enters `data/pullers.json` only when the chain confirmed it (signed by the pulling wallet, succeeded, removed liquidity) and the wallets took out at least as much as they put in. Live autopsies add their own confirmed finds to `.autopsy/pullers.jsonl`; replays never write.
+
+A coin's creator is matched two ways (`relatedPulls` in `src/pullers.ts`):
+
+| Match | Rule |
+|---|---|
+| By wallet | A pull on record was made by the creator's own wallet |
+| By funder | A pull on record was made by a different wallet whose funder is the creator's funder, as CoinMarketCap's holder record gives it. Never when that funder is on the exchange-wallet list, and never the creator itself |
+
+Each match says which it is (`via`), and the site, the bot and the tools word them differently: "this creator has done it before" against "whoever funded this creator has done it before".
+
 ## Invariants
 
 | # | Invariant | Held by |
@@ -73,6 +86,8 @@ A coin counts when it had at least $1,000 of selling in its first hours. It is *
 | I10 | No agent tool accepts a URL, a credential, or any argument it did not declare | `no tool can be handed a URL, a key or anything but addresses, a chain, a number or a case id`; `refuses an extra argument however it is named` |
 | I11 | The server never serves a file outside the built site | `never serves a file outside the built site, however the path is written` |
 | I12 | Tests never write into the real data folder | `remembers a pull a live autopsy found, once, in the data folder tests are given` |
+| I13 | A funder match never goes through an exchange wallet, and a creator's own pull is never counted twice | `ties a creator to pulls by other wallets its own funder set up, but never through an exchange wallet` |
+| I14 | The bot accepts exactly what the agent tools accept, and never logs its token | `refuses what the agent tools refuse: a URL for an address, a wrong chain, missing arguments`; `polls getUpdates, answers each message, and never logs the token` |
 
 ## Keyless mode
 
