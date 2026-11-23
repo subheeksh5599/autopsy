@@ -62,15 +62,14 @@ describe("real cases, replayed", () => {
     expect(r.notes.join(" ")).toContain("can't be sold for that");
   });
 
-  it("SLOP on Solana: the creator emptied the pool, and had emptied another coin's six minutes before", async () => {
+  it("SLOP on Solana: the creator emptied the pool, and had emptied another coin's seven minutes before", async () => {
     const r = await run("slop");
     expect(r.verdict).toBe("PULLED");
     expect(r.headline).toContain("the coin's creator took $42,899");
     expect(r.insiderReaddedUsd).toBe(0);
     expect(r.creatorHistory.map((p) => p.symbol)).toEqual(["Artificial"]);
     const gapMin = (r.pulls.find((p) => p.byCreator)!.ts - r.creatorHistory[0]!.ts) / 60_000;
-    expect(gapMin).toBeGreaterThan(5);
-    expect(gapMin).toBeLessThan(8);
+    expect(Math.round(gapMin)).toBe(7);
   });
 
   it("a wallet with no trades on the coin is told so, not given a story", async () => {
