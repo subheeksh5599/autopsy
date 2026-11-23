@@ -6,28 +6,30 @@
     ],
     "windowHours": 2,
     "coinsListed": 29,
-    "coinsCounted": 17,
+    "coinsCounted": 29,
     "sample": "Coins CoinMarketCap lists as new, aged 2 to 48 hours, with at least $5,000 of 24h volume, taken evenly from four age bands.",
-    "rule": "A coin counts when its first 2h had at least $1000 of selling. \"Dumped by one group\" = one group of wallets tied by strong evidence (same funder within 6 h, funded by a member, CoinMarketCap's launch-bundle tag on 20 or fewer wallets, or the creator) made at least 30% of that selling. \"Pool emptied by insiders\" = the creator or such a group removed at least $200 of liquidity and at least as much as it had added.",
+    "rule": "A coin counts when its first 2h had at least $1000 of buying or of selling. \"Dumped by one group\" = one group of wallets tied by strong evidence (same funder within 6 h, funded by a member, CoinMarketCap's launch-bundle tag on 20 or fewer wallets, or the creator) made at least 30% of the selling. \"Pool emptied by insiders\" = the creator or such a group removed at least $200 of liquidity and at least as much as it had added.",
     "dumpedByOneGroup": {
       "coins": 0,
       "share": 0
     },
     "poolPulledByInsiders": {
-      "coins": 0,
-      "share": 0,
-      "medianMinutesToPull": 0,
-      "takenFromBuyersUsd": 0,
-      "medianTakenUsd": 0
+      "coins": 11,
+      "share": 0.3793103448275862,
+      "medianMinutesToPull": 35.233333333333334,
+      "takenFromBuyersUsd": 828512,
+      "medianTakenUsd": 98551
     },
     "either": {
-      "coins": 0,
-      "share": 0
+      "coins": 11,
+      "share": 0.3793103448275862
     },
     "medianTopGroupShare": 0,
     "groupProfitUsd": 0,
     "credits": 130,
-    "calls": 192
+    "calls": 192,
+    "recountedAt": "2026-11-23T11:45:40.314Z",
+    "recountCredits": 39
   },
   "coins": [
     {
@@ -53,7 +55,8 @@
       "netFromPoolUsd": 36875.850998649694,
       "pullTx": "0x3122896adf7b77e93830053b90565632d76110bea8ad241b474fe056db110bc0",
       "pullWallet": "0x0398b7d2c59dde12d98d887dd2b0bc48b06a74e6",
-      "peakToNow": 0.005462432553512198
+      "peakToNow": 0.005462432553512198,
+      "buyUsd": 5496.256507481468
     },
     {
       "chain": "base",
@@ -78,7 +81,8 @@
       "netFromPoolUsd": 36160.82741292631,
       "pullTx": "0xf9e8f40ead680c03e86c9590abfe4aadb20d08276d4f6ff9d5ea41987025d6fa",
       "pullWallet": "0x316e9f43cd24c607b5567dfed42e2f3893a230e1",
-      "peakToNow": 0.006028344907936023
+      "peakToNow": 0.006028344907936023,
+      "buyUsd": 5211.666665116423
     },
     {
       "chain": "base",
@@ -103,7 +107,8 @@
       "netFromPoolUsd": 100220.27152473808,
       "pullTx": "0x8cffbd382cbfad86902aab1e686c21583e9643a5b3cf43fce6ef7800ec4245f9",
       "pullWallet": "0x44303a1a02d464d5a35d01b63fcc79d18f30fcf7",
-      "peakToNow": 0.999949250136781
+      "peakToNow": 0.999949250136781,
+      "buyUsd": 15525.512041620615
     },
     {
       "chain": "base",
@@ -128,7 +133,8 @@
       "netFromPoolUsd": 99778.26900939905,
       "pullTx": "0x1b08263fa1214192bc509c5421f1d94d460bd2bef0fd5dfe11e61bfc4e3b7f32",
       "pullWallet": "0x486793618727e66cb7b43f123c9fde5ba33d1c73",
-      "peakToNow": 0.9999486033099557
+      "peakToNow": 0.9999486033099557,
+      "buyUsd": 15672.067312184188
     },
     {
       "chain": "base",
@@ -151,7 +157,8 @@
       "netFromPoolUsd": -75972242.77044298,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999790517152756
+      "peakToNow": 0.9999790517152756,
+      "buyUsd": 17614.92739478064
     },
     {
       "chain": "base",
@@ -174,7 +181,8 @@
       "netFromPoolUsd": -1540029447.2166057,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9994958997491415
+      "peakToNow": 0.9994958997491415,
+      "buyUsd": 211849.65956739447
     },
     {
       "chain": "base",
@@ -197,7 +205,8 @@
       "netFromPoolUsd": -160826723.5944747,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999995010078448
+      "peakToNow": 0.9999995010078448,
+      "buyUsd": 18130.22149285874
     },
     {
       "chain": "base",
@@ -220,7 +229,8 @@
       "netFromPoolUsd": -2003284.0832453826,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9721195755586527
+      "peakToNow": 0.9721195755586527,
+      "buyUsd": 31217.483758541886
     },
     {
       "chain": "base",
@@ -243,7 +253,8 @@
       "netFromPoolUsd": -96003386.50832912,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.999919114989788
+      "peakToNow": 0.999919114989788,
+      "buyUsd": 19163.179849219276
     },
     {
       "chain": "base",
@@ -266,7 +277,8 @@
       "netFromPoolUsd": -1571349832.3437407,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.0011942124523529607
+      "peakToNow": 0.0011942124523529607,
+      "buyUsd": 242347.2862262238
     },
     {
       "chain": "base",
@@ -291,7 +303,8 @@
       "netFromPoolUsd": 100649.18125162584,
       "pullTx": "0xb3b69e2838dbd63ebea0305c511af3cddb971a950edc6e6120fc22267e1aee81",
       "pullWallet": "0x8a007909722ab6a5b2002b877eddcb3837c4fcb3",
-      "peakToNow": 0.9999478088499141
+      "peakToNow": 0.9999478088499141,
+      "buyUsd": 16014.800694131762
     },
     {
       "chain": "base",
@@ -316,7 +329,8 @@
       "netFromPoolUsd": 36416.37375504525,
       "pullTx": "0x70bf1655271d021014f5cf046504bfad99ba8458a925e42727017614235fdde0",
       "pullWallet": "0xd85a196a77ae1b0bd735f21082ebbb5007e918d4",
-      "peakToNow": 0.007531259330530782
+      "peakToNow": 0.007531259330530782,
+      "buyUsd": 5343.216623569709
     },
     {
       "chain": "base",
@@ -341,7 +355,8 @@
       "netFromPoolUsd": 100162.15133935743,
       "pullTx": "0xf66390afc7acfe577f7d1d084c0e4ffb8b63b25ddf572cc80ed1104b9954cf1f",
       "pullWallet": "0xe645ef20c0b9355cf83fb304cb3c77946ae1b382",
-      "peakToNow": 0.9999492263983707
+      "peakToNow": 0.9999492263983707,
+      "buyUsd": 15622.268923507627
     },
     {
       "chain": "base",
@@ -366,7 +381,8 @@
       "netFromPoolUsd": 36035.53058953505,
       "pullTx": "0x743f60e26da3bee65aaea4902483ef6265db80753eba5c3796115333ae923770",
       "pullWallet": "0x47d1946c7378498a14ae250c847851c4fee2de5f",
-      "peakToNow": 0.006945973226062496
+      "peakToNow": 0.006945973226062496,
+      "buyUsd": 5152.605760194249
     },
     {
       "chain": "base",
@@ -389,7 +405,8 @@
       "netFromPoolUsd": -75864776.14793652,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999789065863797
+      "peakToNow": 0.9999789065863797,
+      "buyUsd": 17693.222538604834
     },
     {
       "chain": "base",
@@ -412,7 +429,8 @@
       "netFromPoolUsd": -1537850962.8165293,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9994918663811276
+      "peakToNow": 0.9994918663811276,
+      "buyUsd": 212802.47030717286
     },
     {
       "chain": "base",
@@ -435,7 +453,8 @@
       "netFromPoolUsd": -160599222.7868622,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999995004420659
+      "peakToNow": 0.9999995004420659,
+      "buyUsd": 18209.642868027455
     },
     {
       "chain": "base",
@@ -458,7 +477,8 @@
       "netFromPoolUsd": -2000450.2955451994,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9718952422913898
+      "peakToNow": 0.9718952422913898,
+      "buyUsd": 31355.948399958586
     },
     {
       "chain": "base",
@@ -481,7 +501,8 @@
       "netFromPoolUsd": -1584570162.5304558,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999992903620447
+      "peakToNow": 0.9999992903620447,
+      "buyUsd": 259220.40283402038
     },
     {
       "chain": "base",
@@ -506,7 +527,8 @@
       "netFromPoolUsd": 100618.8572974751,
       "pullTx": "0xfe7475eeaccb5e516525dad6c89c61a230531296c7d5c077efef50fb4b188a88",
       "pullWallet": "0x02e89de53e1f07964c5bc4b70381026bf1722d7c",
-      "peakToNow": 0.9999480900169395
+      "peakToNow": 0.9999480900169395,
+      "buyUsd": 15868.086414289895
     },
     {
       "chain": "base",
@@ -531,7 +553,8 @@
       "netFromPoolUsd": -867217.5325904089,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.03675965361212741
+      "peakToNow": 0.03675965361212741,
+      "buyUsd": 3527.789161487554
     },
     {
       "chain": "base",
@@ -556,7 +579,8 @@
       "netFromPoolUsd": 83043.65219519459,
       "pullTx": "0x5e375b8bade8937e55e8701bdaf9878de6f1fbd3d153b7e262178be4c67a8774",
       "pullWallet": "0x32a8248059269286dfce8390df6a636d4bc80bca",
-      "peakToNow": 0.9999912142279477
+      "peakToNow": 0.9999912142279477,
+      "buyUsd": 7435.051062109452
     },
     {
       "chain": "base",
@@ -581,7 +605,8 @@
       "netFromPoolUsd": 98551.05355373301,
       "pullTx": "0x046a3d8ae4265730969cac665ab2f29321ea53e8ca360f4e0569c2f9d9a3d424",
       "pullWallet": "0xbf53e501a4eab10153feb1d110b7ef9a598911e5",
-      "peakToNow": 0.9999497395291495
+      "peakToNow": 0.9999497395291495,
+      "buyUsd": 15258.714633916534
     },
     {
       "chain": "base",
@@ -606,7 +631,8 @@
       "netFromPoolUsd": -40788.89928955109,
       "pullTx": "0x1298e1021c9dd745c1b5462a515649dd1a3bd98cf23596c4b64cbfd8332749f2",
       "pullWallet": "0x7c82fbff4f4bbe9d890bdb9514b6c8d6cf1c314d",
-      "peakToNow": 0.1762874289676717
+      "peakToNow": 0.1762874289676717,
+      "buyUsd": 142347.32371408388
     },
     {
       "chain": "base",
@@ -631,7 +657,8 @@
       "netFromPoolUsd": -8124.968055702466,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.5255586105804022
+      "peakToNow": 0.5255586105804022,
+      "buyUsd": 5048.779640646392
     },
     {
       "chain": "base",
@@ -654,7 +681,8 @@
       "netFromPoolUsd": -160522195.25918183,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999995006829862
+      "peakToNow": 0.9999995006829862,
+      "buyUsd": 18097.360875891853
     },
     {
       "chain": "base",
@@ -677,7 +705,8 @@
       "netFromPoolUsd": -75828387.75733373,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999997490618227
+      "peakToNow": 0.9999997490618227,
+      "buyUsd": 17584.608690210902
     },
     {
       "chain": "base",
@@ -700,7 +729,8 @@
       "netFromPoolUsd": -1546363309.449315,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9994977869110245
+      "peakToNow": 0.9994977869110245,
+      "buyUsd": 211668.152614893
     },
     {
       "chain": "base",
@@ -725,7 +755,8 @@
       "netFromPoolUsd": -4.805669035345993,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.5912868527068594
+      "peakToNow": 0.5912868527068594,
+      "buyUsd": 7032.886613394631
     }
   ]
 }

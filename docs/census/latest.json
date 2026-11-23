@@ -9,7 +9,7 @@
     "coinsListed": 66,
     "coinsCounted": 65,
     "sample": "Coins CoinMarketCap lists as new, aged 2 to 48 hours, with at least $5,000 of 24h volume, taken evenly from four age bands.",
-    "rule": "A coin counts when its first 2h had at least $1000 of selling. \"Dumped by one group\" = one group of wallets tied by strong evidence (same funder within 6 h, funded by a member, CoinMarketCap's launch-bundle tag on 20 or fewer wallets, or the creator) made at least 30% of that selling. \"Pool emptied by insiders\" = the creator or such a group removed at least $200 of liquidity and at least as much as it had added.",
+    "rule": "A coin counts when its first 2h had at least $1000 of buying or of selling. \"Dumped by one group\" = one group of wallets tied by strong evidence (same funder within 6 h, funded by a member, CoinMarketCap's launch-bundle tag on 20 or fewer wallets, or the creator) made at least 30% of the selling. \"Pool emptied by insiders\" = the creator or such a group removed at least $200 of liquidity and at least as much as it had added.",
     "dumpedByOneGroup": {
       "coins": 3,
       "share": 0.046153846153846156
@@ -33,7 +33,9 @@
       "pulls": 44,
       "confirmed": 44,
       "checkedAt": "2026-11-23T10:54:38.018Z"
-    }
+    },
+    "recountedAt": "2026-11-23T11:54:19.291Z",
+    "recountCredits": 722
   },
   "coins": [
     {
@@ -72,7 +74,8 @@
         ],
         "nativeReceived": 7.437677489,
         "error": null
-      }
+      },
+      "buyUsd": 4701.603538002313
     },
     {
       "chain": "solana",
@@ -95,7 +98,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.8394948407982619
+      "peakToNow": 0.8394948407982619,
+      "buyUsd": 2572.893417045037
     },
     {
       "chain": "solana",
@@ -121,7 +125,8 @@
       "netFromPoolUsd": -265.4256852221715,
       "pullTx": "3Py2BQzDFdTDtCsZfgCjxZ3fsrsBYA1baJawS72jXFfGEEj1hh4DqyrrTyNn49vArybhFvSJV6q4ZwMrjw4Gt74x",
       "pullWallet": "DJo6LkzHUEc3p1FFsnbMpECgFkxNv6WWgdJ1jKay9x3v",
-      "peakToNow": 0.16126899347123236
+      "peakToNow": 0.16126899347123236,
+      "buyUsd": 71708.83879380765
     },
     {
       "chain": "solana",
@@ -161,7 +166,8 @@
         ],
         "nativeReceived": 214.004091809,
         "error": null
-      }
+      },
+      "buyUsd": 94663.84703556423
     },
     {
       "chain": "solana",
@@ -202,7 +208,8 @@
         ],
         "nativeReceived": 218.996037938,
         "error": null
-      }
+      },
+      "buyUsd": 35297.204046836
     },
     {
       "chain": "solana",
@@ -225,7 +232,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.8983002270768459
+      "peakToNow": 0.8983002270768459,
+      "buyUsd": 4138.469945233788
     },
     {
       "chain": "solana",
@@ -267,7 +275,8 @@
         ],
         "nativeReceived": 149.19834526,
         "error": null
-      }
+      },
+      "buyUsd": 81990.15705997823
     },
     {
       "chain": "solana",
@@ -305,7 +314,8 @@
         ],
         "nativeReceived": 48.200824614,
         "error": null
-      }
+      },
+      "buyUsd": 6056.732248210911
     },
     {
       "chain": "solana",
@@ -340,7 +350,8 @@
         ],
         "nativeReceived": 28.927772157,
         "error": null
-      }
+      },
+      "buyUsd": 103444.8250890229
     },
     {
       "chain": "solana",
@@ -378,7 +389,8 @@
         ],
         "nativeReceived": 179.78596893,
         "error": null
-      }
+      },
+      "buyUsd": 56761.00456537195
     },
     {
       "chain": "solana",
@@ -415,7 +427,8 @@
         ],
         "nativeReceived": 411.757789318,
         "error": null
-      }
+      },
+      "buyUsd": 4451.679622539696
     },
     {
       "chain": "solana",
@@ -456,7 +469,8 @@
         ],
         "nativeReceived": 169.321834285,
         "error": null
-      }
+      },
+      "buyUsd": 10470.823608422299
     },
     {
       "chain": "solana",
@@ -494,7 +508,8 @@
         ],
         "nativeReceived": 50.918871259,
         "error": null
-      }
+      },
+      "buyUsd": 58068.14719991404
     },
     {
       "chain": "solana",
@@ -533,7 +548,8 @@
         ],
         "nativeReceived": 96.19720951,
         "error": null
-      }
+      },
+      "buyUsd": 38607.38461727731
     },
     {
       "chain": "solana",
@@ -558,7 +574,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9901336220658437
+      "peakToNow": 0.9901336220658437,
+      "buyUsd": 2507.307772497056
     },
     {
       "chain": "solana",
@@ -597,7 +614,8 @@
         ],
         "nativeReceived": 297.470000493,
         "error": null
-      }
+      },
+      "buyUsd": 19862.596337453153
     },
     {
       "chain": "solana",
@@ -636,7 +654,8 @@
         ],
         "nativeReceived": 293.452815512,
         "error": null
-      }
+      },
+      "buyUsd": 113077.22129741195
     },
     {
       "chain": "solana",
@@ -674,7 +693,8 @@
         ],
         "nativeReceived": 24.076968584,
         "error": null
-      }
+      },
+      "buyUsd": 41381.46723855046
     },
     {
       "chain": "solana",
@@ -713,7 +733,8 @@
         ],
         "nativeReceived": 255.548874613,
         "error": null
-      }
+      },
+      "buyUsd": 101765.59448987198
     },
     {
       "chain": "solana",
@@ -740,7 +761,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.899176532201912
+      "peakToNow": 0.899176532201912,
+      "buyUsd": 3700.7886254882856
     },
     {
       "chain": "solana",
@@ -775,7 +797,8 @@
         ],
         "nativeReceived": 21.384923418,
         "error": null
-      }
+      },
+      "buyUsd": 52332.666145005496
     },
     {
       "chain": "solana",
@@ -815,7 +838,8 @@
         ],
         "nativeReceived": 152.14241351,
         "error": null
-      }
+      },
+      "buyUsd": 90078.97449494351
     },
     {
       "chain": "solana",
@@ -850,7 +874,8 @@
         ],
         "nativeReceived": 745.506920471,
         "error": null
-      }
+      },
+      "buyUsd": 304908.0794600518
     },
     {
       "chain": "solana",
@@ -887,7 +912,8 @@
         ],
         "nativeReceived": 797.311310054,
         "error": null
-      }
+      },
+      "buyUsd": 307537.9196626539
     },
     {
       "chain": "solana",
@@ -926,7 +952,8 @@
         ],
         "nativeReceived": 293.778968424,
         "error": null
-      }
+      },
+      "buyUsd": 42976.20606854843
     },
     {
       "chain": "solana",
@@ -964,7 +991,8 @@
         ],
         "nativeReceived": 693.546019101,
         "error": null
-      }
+      },
+      "buyUsd": 9976.895693719884
     },
     {
       "chain": "solana",
@@ -1005,7 +1033,8 @@
         ],
         "nativeReceived": 273.691197904,
         "error": null
-      }
+      },
+      "buyUsd": 86366.62701799137
     },
     {
       "chain": "solana",
@@ -1044,7 +1073,8 @@
         ],
         "nativeReceived": 241.995854687,
         "error": null
-      }
+      },
+      "buyUsd": 65694.98234448982
     },
     {
       "chain": "solana",
@@ -1079,7 +1109,8 @@
         ],
         "nativeReceived": 92.136440761,
         "error": null
-      }
+      },
+      "buyUsd": 38514.143317791306
     },
     {
       "chain": "solana",
@@ -1117,7 +1148,8 @@
         ],
         "nativeReceived": 110.666657091,
         "error": null
-      }
+      },
+      "buyUsd": 12848.801123599755
     },
     {
       "chain": "solana",
@@ -1156,7 +1188,8 @@
         ],
         "nativeReceived": 196.957742689,
         "error": null
-      }
+      },
+      "buyUsd": 80008.81104927737
     },
     {
       "chain": "solana",
@@ -1197,7 +1230,8 @@
         ],
         "nativeReceived": 237.905395692,
         "error": null
-      }
+      },
+      "buyUsd": 34244.37068154036
     },
     {
       "chain": "solana",
@@ -1235,7 +1269,8 @@
         ],
         "nativeReceived": 123.182967377,
         "error": null
-      }
+      },
+      "buyUsd": 48755.45395910924
     },
     {
       "chain": "solana",
@@ -1274,7 +1309,8 @@
         ],
         "nativeReceived": 210.991602693,
         "error": null
-      }
+      },
+      "buyUsd": 52216.10277973956
     },
     {
       "chain": "solana",
@@ -1301,7 +1337,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9562021786216164
+      "peakToNow": 0.9562021786216164,
+      "buyUsd": 53883.48389402085
     },
     {
       "chain": "solana",
@@ -1342,7 +1379,8 @@
         ],
         "nativeReceived": 194.08675779,
         "error": null
-      }
+      },
+      "buyUsd": 39354.56686714301
     },
     {
       "chain": "solana",
@@ -1378,7 +1416,8 @@
         ],
         "nativeReceived": 10.588533364,
         "error": null
-      }
+      },
+      "buyUsd": 16800.382179577213
     },
     {
       "chain": "solana",
@@ -1417,7 +1456,8 @@
         ],
         "nativeReceived": 186.493374773,
         "error": null
-      }
+      },
+      "buyUsd": 3045.784722040969
     },
     {
       "chain": "solana",
@@ -1456,7 +1496,8 @@
         ],
         "nativeReceived": 285.065092751,
         "error": null
-      }
+      },
+      "buyUsd": 102829.5379167181
     },
     {
       "chain": "solana",
@@ -1495,7 +1536,8 @@
         ],
         "nativeReceived": 311.700127303,
         "error": null
-      }
+      },
+      "buyUsd": 93347.93283142599
     },
     {
       "chain": "solana",
@@ -1532,7 +1574,8 @@
         ],
         "nativeReceived": 64.086384838,
         "error": null
-      }
+      },
+      "buyUsd": 50148.28261258399
     },
     {
       "chain": "solana",
@@ -1569,7 +1612,8 @@
         ],
         "nativeReceived": 597.852544802,
         "error": null
-      }
+      },
+      "buyUsd": 25857.72099552565
     },
     {
       "chain": "solana",
@@ -1594,7 +1638,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.38357290498891294
+      "peakToNow": 0.38357290498891294,
+      "buyUsd": 0
     },
     {
       "chain": "solana",
@@ -1633,7 +1678,8 @@
         ],
         "nativeReceived": 215.410439614,
         "error": null
-      }
+      },
+      "buyUsd": 32656.8405324234
     },
     {
       "chain": "bsc",
@@ -1658,7 +1704,8 @@
       "netFromPoolUsd": -0.05715591552103132,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999999999927209
+      "peakToNow": 0.9999999999927209,
+      "buyUsd": 78827.6886818796
     },
     {
       "chain": "bsc",
@@ -1681,7 +1728,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.4394543572409514
+      "peakToNow": 0.4394543572409514,
+      "buyUsd": 11720.903198362066
     },
     {
       "chain": "bsc",
@@ -1707,7 +1755,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.403734999981169
+      "peakToNow": 0.403734999981169,
+      "buyUsd": 35095.898888807445
     },
     {
       "chain": "bsc",
@@ -1743,7 +1792,8 @@
         ],
         "nativeReceived": null,
         "error": null
-      }
+      },
+      "buyUsd": 31613.861589823195
     },
     {
       "chain": "bsc",
@@ -1779,7 +1829,8 @@
         ],
         "nativeReceived": null,
         "error": null
-      }
+      },
+      "buyUsd": 34514.199844385155
     },
     {
       "chain": "bsc",
@@ -1804,7 +1855,8 @@
       "netFromPoolUsd": -0.05711157087826225,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999999999915795
+      "peakToNow": 0.9999999999915795,
+      "buyUsd": 78829.32711847512
     },
     {
       "chain": "bsc",
@@ -1829,7 +1881,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.4373914099120797
+      "peakToNow": 0.4373914099120797,
+      "buyUsd": 4569.940258316945
     },
     {
       "chain": "bsc",
@@ -1852,7 +1905,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.6434998241710821
+      "peakToNow": 0.6434998241710821,
+      "buyUsd": 13860.787886411466
     },
     {
       "chain": "bsc",
@@ -1877,7 +1931,8 @@
       "netFromPoolUsd": -8576.464955885294,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999914543509033
+      "peakToNow": 0.9999914543509033,
+      "buyUsd": 1784.7775330122245
     },
     {
       "chain": "bsc",
@@ -1913,7 +1968,8 @@
         ],
         "nativeReceived": null,
         "error": null
-      }
+      },
+      "buyUsd": 26137.004231571624
     },
     {
       "chain": "bsc",
@@ -1949,7 +2005,8 @@
         ],
         "nativeReceived": null,
         "error": null
-      }
+      },
+      "buyUsd": 71139.30280801997
     },
     {
       "chain": "bsc",
@@ -1974,7 +2031,8 @@
       "netFromPoolUsd": -8596.899433275688,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.999991482796188
+      "peakToNow": 0.999991482796188,
+      "buyUsd": 1956.6375402966194
     },
     {
       "chain": "bsc",
@@ -1999,7 +2057,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.8407820374815641
+      "peakToNow": 0.8407820374815641,
+      "buyUsd": 41088.465224611384
     },
     {
       "chain": "bsc",
@@ -2024,7 +2083,8 @@
       "netFromPoolUsd": -8654.080744857349,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.9999913349605458
+      "peakToNow": 0.9999913349605458,
+      "buyUsd": 1732.2466581001026
     },
     {
       "chain": "bsc",
@@ -2047,7 +2107,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.6329771115214464
+      "peakToNow": 0.6329771115214464,
+      "buyUsd": 2760.9207400169976
     },
     {
       "chain": "bsc",
@@ -2072,7 +2133,8 @@
       "netFromPoolUsd": -9988.877247336479,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.8053593084897087
+      "peakToNow": 0.8053593084897087,
+      "buyUsd": 48716.90501313939
     },
     {
       "chain": "bsc",
@@ -2097,7 +2159,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.3134957078528323
+      "peakToNow": 0.3134957078528323,
+      "buyUsd": 4347.424820581545
     },
     {
       "chain": "bsc",
@@ -2133,7 +2196,8 @@
         ],
         "nativeReceived": null,
         "error": null
-      }
+      },
+      "buyUsd": 161288.39588625924
     },
     {
       "chain": "bsc",
@@ -2158,7 +2222,8 @@
       "netFromPoolUsd": 0,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": 0.5925460837619816
+      "peakToNow": 0.5925460837619816,
+      "buyUsd": 5746.961289088285
     },
     {
       "chain": "bsc",
@@ -2194,7 +2259,8 @@
         ],
         "nativeReceived": null,
         "error": null
-      }
+      },
+      "buyUsd": 107695.71499625992
     },
     {
       "chain": "bsc",
@@ -2219,7 +2285,8 @@
       "netFromPoolUsd": -5.763280018849096,
       "pullTx": null,
       "pullWallet": null,
-      "peakToNow": -7.773273056666616
+      "peakToNow": -7.773273056666616,
+      "buyUsd": 51851.36519463337
     },
     {
       "chain": "bsc",
@@ -2255,7 +2322,8 @@
         ],
         "nativeReceived": null,
         "error": null
-      }
+      },
+      "buyUsd": 69487.24112627804
     }
   ]
 }
