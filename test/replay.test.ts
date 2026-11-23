@@ -72,6 +72,25 @@ describe("real cases, replayed", () => {
     expect(Math.round(gapMin)).toBe(7);
   });
 
+  it("Basecat on Base: the creator emptied the pool 36 minutes after the buyer got in", async () => {
+    const r = await run("basecat");
+    expect(r.chain.platform).toBe("base");
+    expect(r.verdict).toBe("PULLED");
+    expect(r.headline).toContain("the coin's creator took $168,848");
+    expect(Math.round(r.you.stats!.boughtUsd)).toBe(1409);
+    expect(r.you.stats!.soldUsd).toBe(0);
+  });
+
+  it("UOFD on Base: three other creators set up by the same funder had emptied pools the same way", async () => {
+    const r = await run("uofd");
+    expect(r.verdict).toBe("PULLED");
+    expect(r.headline).toContain("the coin's creator took $62,685");
+    const kin = r.creatorHistory.filter((p) => p.via === "funder");
+    expect(kin.map((p) => p.symbol).sort()).toEqual(["BLESS", "CONCONAI", "SSR"]);
+    expect(new Set(kin.map((p) => p.funder))).toEqual(new Set(["0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11"]));
+    expect(kin.every((p) => p.wallet !== r.token.creator)).toBe(true);
+  });
+
   it("a wallet with no trades on the coin is told so, not given a story", async () => {
     const dir = path.join(ROOT, "fixtures", "dot");
     const c = JSON.parse(readFileSync(path.join(dir, "case.json"), "utf8"));
