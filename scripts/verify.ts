@@ -95,10 +95,28 @@ if (!process.argv.includes("--no-chain") && existsSync(censusFile)) {
   console.log(`   ${ok}/${pulled.length} pulls confirmed on-chain: signed by the named wallet, succeeded, removed liquidity`);
 }
 
+const factoryFile = path.join(ROOT, "docs", "census", "base-factory.json");
+if (!process.argv.includes("--no-chain") && existsSync(factoryFile)) {
+  console.log("\n4. Base pulls (scripts/base-factory.ts), read back from Base's public RPC");
+  const f = JSON.parse(readFileSync(factoryFile, "utf8")) as { rows: { symbol: string; creator: string; funder: string | null; tookUsd: number; pullTx: string | null }[] };
+  let ok = 0;
+  const rows = f.rows.filter((r) => r.pullTx);
+  for (const r of rows) {
+    const c = await checkPull("base", r.pullTx!, r.creator);
+    const good = c.signedByWallet && c.succeeded && c.removesLiquidity;
+    tally(good);
+    if (good) ok++;
+    else failures++;
+    console.log(`   base   ${r.symbol.slice(0, 12).padEnd(13)} ${good ? "confirmed" : "NOT CONFIRMED"} · ${usd(r.tookUsd).padStart(9)} · ${c.evidence ?? "no removal found"}${r.funder ? ` · creator funded by ${r.funder.slice(0, 8)}…` : ""}${c.error ? ` · ${c.error}` : ""}`);
+    await new Promise((ok2) => setTimeout(ok2, 250));
+  }
+  console.log(`   ${ok}/${rows.length} pulls confirmed on-chain`);
+}
+
 const readdFile = path.join(ROOT, "docs", "census", "readd-check.json");
 if (existsSync(readdFile)) {
   const s = (JSON.parse(readFileSync(readdFile, "utf8")) as { summary: { pulls: number; noReadd: number; checkedAt: string } }).summary;
-  console.log(`\n4. Put back afterwards (scripts/readd-check.ts, ${s.checkedAt.slice(0, 10)})\n   ${s.noReadd} of ${s.pulls} pulling wallets put nothing back into any pool of the coin`);
+  console.log(`\n5. Put back afterwards (scripts/readd-check.ts, ${s.checkedAt.slice(0, 10)})\n   ${s.noReadd} of ${s.pulls} pulling wallets put nothing back into any pool of the coin`);
 }
 
 if (chain.checked) console.log(`\n${chain.confirmed}/${chain.checked} pulls confirmed on-chain overall (recorded cases, live sessions and census)`);
