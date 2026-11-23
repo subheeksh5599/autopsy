@@ -249,6 +249,7 @@ It needs no CoinMarketCap key. It replays every recorded case and live session f
                 on-chain: confirmed · 0x6a3a6132… signed by the creator 0xb0adb9… · Burn (v2 pair)
    fiona        PULLED            40 recorded calls · You weren't unlucky, the pool was emptied. 71 seconds after your first buy, the coin's creator took $86,450 of liquidity out of the pool you were trading in. There was little left to sell into.
                 on-chain: confirmed · 5f8edzjMrU… signed by the creator 55i9aNst… · Withdraw · +597.85 SOL
+   imagine      EXIT              96 recorded calls · You weren't unlucky, you were someone's exit. While you were buying, 65% of everything sold came from the coin's creator and 19 linked wallets. They made $3,521 on this coin.
    slop         PULLED            57 recorded calls · You weren't unlucky, the pool was emptied. 6 minutes after your first buy, the coin's creator took $42,899 of liquidity out of the pool you were trading in, $28,316 more than it had put in. There was little left to sell into.
                 on-chain: confirmed · 4e3Fuyayt8… signed by the creator 367BkPfZ… · RemoveAllLiquidity · +293.45 SOL
    uofd         PULLED            18 recorded calls · You weren't unlucky, the pool was emptied. 33 minutes after your first buy, the coin's creator took $62,685 of liquidity out of the pool you were trading in, $36,876 more than it had put in. There was little left to sell into.
