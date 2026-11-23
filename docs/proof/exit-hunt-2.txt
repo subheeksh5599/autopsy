@@ -1,0 +1,10 @@
+$ npx tsx scripts/exit-hunt.ts solana 25 4    # 2026-11-23, keyed; stops at the first EXIT and records it
+25 coins 15-90 min old on Solana
+HOLD         4 groups · 95 wallets · 502 group sells · 803 buyers then · 48 cr
+Penguin      0 groups · 0 wallets · 0 group sells · 0 buyers then · 104 cr
+Penguin      1 groups · 2 wallets · 0 group sells · 0 buyers then · 159 cr
+IMAGINE      10 groups · 58 wallets · 472 group sells · 843 buyers then · 215 cr
+  EXIT                    FwYsx2utjhhm1wj5a436f7N1mSJdDpyRpaEZYL7eD5DZ 4S9LsASZbKRBp1HF3JTpv81bhvoqgmrsMEPGZaSZiQEe bought $218 · You weren't unlucky, you were someone's exit. While you were buying, 71% of everything sold came from the coin's creator and 55 linked wallets. They bought at 1.1× cheaper than you and made $4,091 on this coin.
+
+recorded fixtures/imagine: EXIT · You weren't unlucky, you were someone's exit. While you were buying, 71% of everything sold came from the coin's creator and 52 linked wallets. They bought at 1.1× cheaper than you and made $4,102 on this coin.
+343 credits in total
