@@ -79,6 +79,24 @@ describe("real cases, replayed", () => {
     expect(r.headline).toContain("the coin's creator took $168,848");
     expect(Math.round(r.you.stats!.boughtUsd)).toBe(1409);
     expect(r.you.stats!.soldUsd).toBe(0);
+    // Its creator holds nothing, so CoinMarketCap has no funder for it; the chain lookup in data/funders.json does.
+    const kin = r.creatorHistory.filter((p) => p.via === "funder");
+    expect(kin).toHaveLength(6);
+    expect(new Set(kin.map((p) => p.funder))).toEqual(new Set(["0xb34cbf1175e0ec4466fc6f5f2d9c8ee15de57090"]));
+  });
+
+  it("IMAGINE on Solana: a real EXIT, the creator and its launch bundle selling into the buyer", async () => {
+    const r = await run("imagine");
+    expect(r.verdict).toBe("EXIT");
+    expect(r.pulls.filter((p) => p.byCreator || p.group)).toHaveLength(0);
+    const g = r.groups[0]!;
+    expect(g.hasCreator).toBe(true);
+    expect(g.shareOfSelling).toBeGreaterThanOrEqual(0.3);
+    expect(g.total.realized).toBeGreaterThan(0);
+    expect(r.headline).toMatch(/^You weren't unlucky, you were someone's exit\. While you were buying, 65% of everything sold came from the coin's creator and 19 linked wallets\./);
+    // Every member is tied by a strong link with its reason, and the bundle tag is within its limit.
+    expect(g.wallets.every((w) => w.reasons.length > 0)).toBe(true);
+    expect(g.links.filter((l) => l.kind === "cmc_bundler").length).toBeLessThanOrEqual(20);
   });
 
   it("UOFD on Base: three other creators set up by the same funder had emptied pools the same way", async () => {
