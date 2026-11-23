@@ -1,0 +1,210 @@
+{
+  "checkedAt": "2026-11-23T10:50:45.778Z",
+  "credits": 5,
+  "rows": [
+    {
+      "symbol": "UOFD",
+      "token": "0xb232ce86d301b7c882ec3d673c232bd9e3f7a0b9",
+      "creator": "0x0398b7d2c59dde12d98d887dd2b0bc48b06a74e6",
+      "putInUsd": 25809,
+      "tookUsd": 62685,
+      "minutesToPull": 35,
+      "launchedAt": "2026-11-23T08:37:04.000Z",
+      "pullTx": "0x3122896adf7b77e93830053b90565632d76110bea8ad241b474fe056db110bc0",
+      "funder": "0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11",
+      "fundedAt": "2026-11-23T08:36:45.000Z",
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "CONCONAI",
+      "token": "0x466df2396f53cfea6da896f9ca1f23e26c4d742c",
+      "creator": "0x316e9f43cd24c607b5567dfed42e2f3893a230e1",
+      "putInUsd": 25826,
+      "tookUsd": 61986,
+      "minutesToPull": 34.9,
+      "launchedAt": "2026-11-23T08:01:33.000Z",
+      "pullTx": "0xf9e8f40ead680c03e86c9590abfe4aadb20d08276d4f6ff9d5ea41987025d6fa",
+      "funder": "0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11",
+      "fundedAt": "2026-11-23T08:01:11.000Z",
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "Basecat",
+      "token": "0x58c84a30701486263e1766f779538823cd3b75e6",
+      "creator": "0x44303a1a02d464d5a35d01b63fcc79d18f30fcf7",
+      "putInUsd": 68627,
+      "tookUsd": 168848,
+      "minutesToPull": 36.4,
+      "launchedAt": "2026-11-23T08:39:52.000Z",
+      "pullTx": "0x8cffbd382cbfad86902aab1e686c21583e9643a5b3cf43fce6ef7800ec4245f9",
+      "funder": null,
+      "fundedAt": null,
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "REBOOT",
+      "token": "0x0d99948a866de2f8af5ea6ece38bba918475ff8c",
+      "creator": "0x486793618727e66cb7b43f123c9fde5ba33d1c73",
+      "putInUsd": 68680,
+      "tookUsd": 168458,
+      "minutesToPull": 35.2,
+      "launchedAt": "2026-11-23T08:03:20.000Z",
+      "pullTx": "0x1b08263fa1214192bc509c5421f1d94d460bd2bef0fd5dfe11e61bfc4e3b7f32",
+      "funder": null,
+      "fundedAt": null,
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "Basecat",
+      "token": "0x3f004268cf73ab37c506351ba15c5d3f2ddc1c3e",
+      "creator": "0x8a007909722ab6a5b2002b877eddcb3837c4fcb3",
+      "putInUsd": 68865,
+      "tookUsd": 169514,
+      "minutesToPull": 37.2,
+      "launchedAt": "2026-11-23T04:36:41.000Z",
+      "pullTx": "0xb3b69e2838dbd63ebea0305c511af3cddb971a950edc6e6120fc22267e1aee81",
+      "funder": null,
+      "fundedAt": null,
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "SSR",
+      "token": "0x394f2b25097c7d9c8a1d0d47aa695aee3756dd5f",
+      "creator": "0xd85a196a77ae1b0bd735f21082ebbb5007e918d4",
+      "putInUsd": 25893,
+      "tookUsd": 62310,
+      "minutesToPull": 41.8,
+      "launchedAt": "2026-11-23T04:35:20.000Z",
+      "pullTx": "0x70bf1655271d021014f5cf046504bfad99ba8458a925e42727017614235fdde0",
+      "funder": "0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11",
+      "fundedAt": "2026-11-23T04:34:59.000Z",
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "REBOOT",
+      "token": "0xd5ce838275dcf766abc19fd306a22a3644ded6fd",
+      "creator": "0xe645ef20c0b9355cf83fb304cb3c77946ae1b382",
+      "putInUsd": 68958,
+      "tookUsd": 169120,
+      "minutesToPull": 34.2,
+      "launchedAt": "2026-11-23T04:00:58.000Z",
+      "pullTx": "0xf66390afc7acfe577f7d1d084c0e4ffb8b63b25ddf572cc80ed1104b9954cf1f",
+      "funder": null,
+      "fundedAt": null,
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "BLESS",
+      "token": "0xffaa5b5ab330d7cf8237db9a06e67f07e97dabf4",
+      "creator": "0x47d1946c7378498a14ae250c847851c4fee2de5f",
+      "putInUsd": 25929,
+      "tookUsd": 61965,
+      "minutesToPull": 39.1,
+      "launchedAt": "2026-11-23T03:55:29.000Z",
+      "pullTx": "0x743f60e26da3bee65aaea4902483ef6265db80753eba5c3796115333ae923770",
+      "funder": "0x9bf4ef3459e2d376518ebb36bb992c0b38fc2c11",
+      "fundedAt": "2026-11-23T03:55:06.000Z",
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "BIDEN",
+      "token": "0x0955df9b13e65e2f69a2a0da311b119b8b39ec4d",
+      "creator": "0x02e89de53e1f07964c5bc4b70381026bf1722d7c",
+      "putInUsd": 68377,
+      "tookUsd": 168996,
+      "minutesToPull": 30.5,
+      "launchedAt": "2026-11-22T22:32:55.000Z",
+      "pullTx": "0xfe7475eeaccb5e516525dad6c89c61a230531296c7d5c077efef50fb4b188a88",
+      "funder": null,
+      "fundedAt": null,
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "BIDEN",
+      "token": "0x975431925736c7f6ae84651a6359435442af66ea",
+      "creator": "0x32a8248059269286dfce8390df6a636d4bc80bca",
+      "putInUsd": 68472,
+      "tookUsd": 151515,
+      "minutesToPull": 17.1,
+      "launchedAt": "2026-11-22T22:13:59.000Z",
+      "pullTx": "0x5e375b8bade8937e55e8701bdaf9878de6f1fbd3d153b7e262178be4c67a8774",
+      "funder": null,
+      "fundedAt": null,
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "SI",
+      "token": "0x4a89a16261126323d2667ea5efb289fca74c4b0e",
+      "creator": "0xbf53e501a4eab10153feb1d110b7ef9a598911e5",
+      "putInUsd": 68597,
+      "tookUsd": 167148,
+      "minutesToPull": 35.5,
+      "launchedAt": "2026-11-22T21:36:56.000Z",
+      "pullTx": "0x046a3d8ae4265730969cac665ab2f29321ea53e8ca360f4e0569c2f9d9a3d424",
+      "funder": null,
+      "fundedAt": null,
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    },
+    {
+      "symbol": "VDINO",
+      "token": "0x78a45c0f4da213cd6274dc44a9d1c751a6e40962",
+      "creator": "0x7c82fbff4f4bbe9d890bdb9514b6c8d6cf1c314d",
+      "putInUsd": 128306,
+      "tookUsd": 87518,
+      "minutesToPull": 403.2,
+      "launchedAt": "2026-11-23T03:51:02.000Z",
+      "pullTx": "0x1298e1021c9dd745c1b5462a515649dd1a3bd98cf23596c4b64cbfd8332749f2",
+      "funder": "0xf4ff6e743dc6c4acb91c98ffaa578ebb5cfc27db",
+      "fundedAt": "2026-11-22T18:41:08.000Z",
+      "onchain": {
+        "signedByWallet": true,
+        "succeeded": true,
+        "removesLiquidity": true
+      }
+    }
+  ]
+}
