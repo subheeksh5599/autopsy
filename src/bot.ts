@@ -130,8 +130,14 @@ export function createBot(d: BotDeps) {
 
   async function send(chat: number, text: string) {
     // Telegram's limit is 4096 characters.
-    const r = await api("sendMessage", { chat_id: chat, text: text.slice(0, 4000), disable_web_page_preview: true }).catch(() => null);
-    if (!r?.ok) log(`sendMessage to ${chat} failed${r ? ` (HTTP ${r.status})` : ""}`);
+    const r = await api("sendMessage", { chat_id: chat, text: text.slice(0, 4000), disable_web_page_preview: true }).catch((e: Error) => {
+      log(`sendMessage to ${chat} failed: ${e.message}`);
+      return null;
+    });
+    if (r && !r.ok) {
+      const why = ((await r.json().catch(() => null)) as { description?: string } | null)?.description;
+      log(`sendMessage to ${chat} failed (HTTP ${r.status}${why ? `: ${why}` : ""})`);
+    }
   }
 
   function allowCheck(chat: number): string | null {
@@ -147,6 +153,7 @@ export function createBot(d: BotDeps) {
     const [head = "", ...args] = text.trim().split(/\s+/);
     const cmd = head.toLowerCase().replace(/@.*$/, "");
     if (cmd === "/start" || cmd === "/help") return send(chat, HELP);
+    if (cmd === "/case" && args[0]) await send(chat, "Replaying the recorded case…");
     if (cmd === "/census") {
       const r = await call("rug_census", { top: 5 });
       return send(chat, r.ok && r.data ? formatCensus(r.data) : r.text);
@@ -226,14 +233,21 @@ export function createBot(d: BotDeps) {
       return send(chat, "Watch stopped.");
     }
     if (cmd.startsWith("/")) return send(chat, `Unknown command. ${HELP.split("\n").slice(2, 9).join("\n")}`);
+    // Anything else (a pasted address, a question) gets the commands, so the chat is never silent.
+    return send(chat, HELP);
   }
 
   /** One Telegram update. Exported for tests. */
   async function update(u: Json): Promise<void> {
     const m = (u.message ?? u.edited_message) as { chat?: { id: number }; text?: string } | undefined;
     if (!m?.chat || typeof m.text !== "string") return;
+    // The command name only: arguments are wallets and coins, and never the token.
+    const name = m.text.trim().split(/\s+/)[0]!.toLowerCase().replace(/@.*$/, "").slice(0, 20);
+    const started = now();
+    log(`← chat ${m.chat.id} ${name.startsWith("/") ? name : "(text)"}`);
     try {
       await command(m.chat.id, m.text);
+      log(`→ chat ${m.chat.id} ${name.startsWith("/") ? name : "(text)"} answered in ${now() - started} ms`);
     } catch (e) {
       log(`command failed: ${(e as Error).message}`);
       await send(m.chat.id, "Something went wrong reading that. Try again in a minute.");

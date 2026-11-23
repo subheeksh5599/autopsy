@@ -128,6 +128,16 @@ describe("telegram bot", () => {
     expect(t.sent.at(-1)!.text).toMatch(/need a CoinMarketCap key/);
   });
 
+  it("logs each command and whether it was answered, but never its arguments", async () => {
+    const t = telegram();
+    const logs: string[] = [];
+    const bot = createBot({ token: TOKEN, fetch: t.fetch, startWatch: null, log: (l) => logs.push(l) });
+    await bot.update(say("/creator solana B4FdybSLQhrNhHGwDkza4uwxWgXS7x1AzN47AumAzaTW", 42));
+    expect(logs[0]).toBe("← chat 42 /creator");
+    expect(logs[1]).toMatch(/^→ chat 42 \/creator answered in \d+ ms$/);
+    expect(logs.join(" ")).not.toContain("B4Fdyb");
+  });
+
   it("polls getUpdates, answers each message, and never logs the token", async () => {
     const t = telegram([say("/help")]);
     const logs: string[] = [];
@@ -159,9 +169,11 @@ describe("telegram bot", () => {
     expect(await reply("/case nope")).toMatch(/^no recorded case "nope"/);
     expect(await reply("/frobnicate")).toMatch(/^Unknown command\./);
     const before = t.sent.length;
+    // A message with no text (a sticker) is ignored; plain text gets the commands, never silence.
     await bot.update({ update_id: 3, message: { chat: { id: 9 } } });
-    await bot.update({ update_id: 4, message: { chat: { id: 9 }, text: "just chatting" } });
     expect(t.sent.length).toBe(before);
+    await bot.update({ update_id: 4, message: { chat: { id: 9 }, text: "just chatting" } });
+    expect(t.sent.at(-1)!.text).toMatch(/^Autopsy: who took your money/);
   });
 
   it("a watch that fails to start frees its slot and says why", async () => {
