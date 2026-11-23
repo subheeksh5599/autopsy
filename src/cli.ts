@@ -29,6 +29,13 @@ if (json) {
 } else {
   const u = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
   console.log(`${r.token.symbol} · ${r.verdict}\n${r.headline}\n`);
+  const ownPull = r.pulls.find((x) => x.byCreator)?.ts ?? null;
+  for (const p of r.creatorHistory) {
+    const mins = ownPull === null ? 0 : Math.round((ownPull - p.ts) / 60_000);
+    const when = mins > 0 ? `${mins < 120 ? `${mins} min` : `${Math.round(mins / 60)} h`} before this pull` : `on ${new Date(p.ts).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+    console.log(`creator's record: it also emptied ${p.symbol} (${u(p.usd)} out, ${u(p.addedUsd)} put in) ${when} · ${p.tx}`);
+  }
+  if (r.creatorHistory.length) console.log("");
   if (r.you.stats) console.log(`you: bought ${u(r.you.stats.boughtUsd)}, sold ${u(r.you.stats.soldUsd)}, holding ${u(r.you.holdingUsd)}, ${r.you.lossUsd >= 0 ? `lost ${u(r.you.lossUsd)}` : `made ${u(-r.you.lossUsd)}`}`);
   console.log(`window: ${u(r.window.sellUsd)} sold by ${r.window.sellers} wallets`);
   for (const g of r.groups) {
