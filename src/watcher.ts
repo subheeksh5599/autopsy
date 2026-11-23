@@ -12,7 +12,9 @@ import { DATA_DIR, sameAddress } from "./env.js";
 import { liquidityChanges, saveFacts, topHolders } from "./sources.js";
 import type { Push, Source, StreamStats } from "./stream.js";
 import { fetchSwaps, normalize, type Swap } from "./swaps.js";
-import { pastPulls } from "./pullers.js";
+import { relatedPulls } from "./pullers.js";
+import { readFileSync } from "node:fs";
+import { EXCHANGE_SNAPSHOT } from "./sources.js";
 
 const ago = (ms: number) => (ms < 3_600_000 ? `${Math.max(1, Math.round(ms / 60_000))} min` : ms < 172_800_000 ? `${Math.round(ms / 3_600_000)} h` : `${Math.round(ms / 86_400_000)} days`);
 
@@ -125,11 +127,16 @@ export class Watcher extends EventEmitter {
     this.d = preset ?? (await discover(this.cmc, this.opts.platform, this.opts.token, { now: this.opts.discoverAt ?? this.now() }));
     this.adopt(this.d.groups);
     // Before anything trades: has this coin's creator emptied a pool before?
-    const past = pastPulls(this.d.chain.platform, this.d.token.creator).filter((p) => !sameAddress(p.token, this.d.token.address));
+    // ...or wallets set up by the creator's own funder (exchange wallets on the committed list tie nobody).
+    const creator = this.d.token.creator;
+    const funder = creator ? (this.d.facts.get(creator)?.fundingSource ?? null) : null;
+    const past = relatedPulls(this.d.chain.platform, creator, funder, exchangeSnapshot()).filter((p) => !sameAddress(p.token, this.d.token.address));
     if (past.length) {
       const last = past[past.length - 1]!;
       const total = past.reduce((n, p) => n + p.usd, 0);
-      this.alert({ kind: "known_puller", ts: this.now(), text: `This coin's creator has emptied ${past.length === 1 ? "a pool" : `${past.length} pools`} before: ${usd(total)} out of ${past.map((p) => p.symbol).join(", ")}, the last one ${ago(this.now() - last.ts)} ago.`, usd: total, group: null, wallets: [this.d.token.creator!], tx: last.tx });
+      const own = past.filter((p) => p.via === "creator").length;
+      const who = own === past.length ? "This coin's creator has" : own === 0 ? "The wallet that funded this coin's creator set up other creators who" : "This coin's creator, and other creators set up by the same funder, have";
+      this.alert({ kind: "known_puller", ts: this.now(), text: `${who} emptied ${past.length === 1 ? "a pool" : `${past.length} pools`} before: ${usd(total)} out of ${past.map((p) => p.symbol).join(", ")}, the last one ${ago(this.now() - last.ts)} ago.`, usd: total, group: null, wallets: [creator!], tx: last.tx });
     }
     for (const s of this.d.recent) this.addSwap(s, false);
     for (const l of this.d.liquidity) if (l.side === "remove") this.seenRemovals.add(l.tx || `${l.wallet}:${l.ts}`);
@@ -343,4 +350,17 @@ export class Watcher extends EventEmitter {
       devShare: this.devShare,
     };
   }
+}
+
+let snapshot: Set<string> | null = null;
+/** The committed exchange-wallet list, read once. */
+function exchangeSnapshot(): Set<string> {
+  if (!snapshot) {
+    try {
+      snapshot = new Set((JSON.parse(readFileSync(EXCHANGE_SNAPSHOT, "utf8")) as { wallets: string[] }).wallets);
+    } catch {
+      snapshot = new Set();
+    }
+  }
+  return snapshot;
 }

@@ -50,7 +50,7 @@ export function summarise(r: Report): Json {
     pulls: r.pulls.filter((p) => p.byCreator || p.group).map((p) => ({ at: new Date(p.ts).toISOString(), usd: Math.round(p.usd), by: p.byCreator ? "creator" : `group ${p.group}`, wallet: p.wallet, tx: p.tx, explorer: CHAINS[r.chain.platform]!.tx(p.tx) })),
     putInBeforeUsd: Math.round(r.insiderAddedUsd),
     putBackAfterUsd: Math.round(r.insiderReaddedUsd),
-    creatorHistory: r.creatorHistory.map((p) => ({ symbol: p.symbol, token: p.token, tookUsd: p.usd, at: new Date(p.ts).toISOString(), tx: p.tx })),
+    creatorHistory: r.creatorHistory.map((p) => ({ symbol: p.symbol, token: p.token, tookUsd: p.usd, at: new Date(p.ts).toISOString(), tx: p.tx, by: p.via === "creator" ? "this creator" : `another wallet set up by this creator's funder (${p.funder})`, wallet: p.wallet })),
     linkedGroups: r.groups.map((g) => ({ wallets: g.wallets.length, hasCreator: g.hasCreator, shareOfSellingWhileYouBought: Number(g.shareOfSelling.toFixed(3)), evidence: [...new Set(g.wallets.flatMap((w) => w.reasons))].slice(0, 6) })),
     notes: r.notes,
     source: { calls: r.calls.length, credits: r.credits, replayed: r.calls.length > 0 && r.calls.every((c) => c.replayed), ranAt: r.ranAt },

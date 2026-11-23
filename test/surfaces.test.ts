@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROOT, modeFromArgs, normAddress, CHAINS, sameAddress } from "../src/env.js";
-import { PULLERS_FILE, learnPull, pastPulls, type PastPull } from "../src/pullers.js";
+import { PULLERS_FILE, learnPull, pastPulls, relatedPulls, type PastPull } from "../src/pullers.js";
 import { TOOLS, handle } from "../src/mcp.js";
 import { PUSHED, message, notifier, type Post } from "../src/notify.js";
 import type { Alert } from "../src/watcher.js";
@@ -11,14 +11,19 @@ import type { Alert } from "../src/watcher.js";
 const registry = JSON.parse(readFileSync(PULLERS_FILE, "utf8")) as { pulls: PastPull[]; wallets: number; walletsWithMoreThanOne: number };
 const census = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "latest.json"), "utf8")) as { coins: { token: string; pullTx: string | null; pullWallet?: string | null; onchain?: { signedByWallet: boolean; succeeded: boolean; removesLiquidity: boolean } }[] };
 
+const baseCheck = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "base-factory.json"), "utf8")) as { rows: { token: string; pullTx: string | null; creator: string; funder: string | null; onchain: { signedByWallet: boolean; succeeded: boolean; removesLiquidity: boolean } | null }[] };
+
 describe("creator history", () => {
-  it("lists only pulls the census holds, each confirmed on the chain", () => {
+  it("lists only pulls the census or the Base check holds, each confirmed on the chain", () => {
     expect(registry.pulls.length).toBeGreaterThan(0);
     for (const p of registry.pulls) {
       const row = census.coins.find((c) => c.token === p.token && c.pullTx === p.tx);
-      expect(row, p.symbol).toBeDefined();
-      expect(row!.onchain?.signedByWallet && row!.onchain.succeeded && row!.onchain.removesLiquidity).toBe(true);
-      expect(row!.pullWallet).toBe(p.wallet);
+      const base = baseCheck.rows.find((c) => c.token === p.token && c.pullTx === p.tx);
+      expect(row ?? base, p.symbol).toBeDefined();
+      const onchain = row ? row.onchain : base!.onchain;
+      expect(onchain?.signedByWallet && onchain.succeeded && onchain.removesLiquidity).toBe(true);
+      expect(row ? row.pullWallet : base!.creator).toBe(p.wallet);
+      if (base) expect(p.funder ?? null).toBe(base.funder);
     }
   });
 
@@ -40,6 +45,24 @@ describe("creator history", () => {
     expect(pastPulls("solana", "solwallet1111111111111111111111111111111111", rows)).toHaveLength(0);
     expect(pastPulls("base", "0xabc0000000000000000000000000000000000001", rows)).toHaveLength(0);
     expect(pastPulls("solana", null, rows)).toHaveLength(0);
+  });
+
+  it("ties a creator to pulls by other wallets its own funder set up, but never through an exchange wallet", () => {
+    const row = (wallet: string, funder: string | null, token: string, ts: number): PastPull => ({ platform: "base", wallet, funder, token, symbol: token.slice(2, 6), usd: 60_000, addedUsd: 25_000, ts, minutesAfterLaunch: 35, tx: `0x${ts}`, source: "census" });
+    const F = "0xf000000000000000000000000000000000000001";
+    const EX = "0xe000000000000000000000000000000000000001";
+    const rows = [row("0xa000000000000000000000000000000000000001", F, "0xc000000000000000000000000000000000000001", 1), row("0xa000000000000000000000000000000000000002", F, "0xc000000000000000000000000000000000000002", 2), row("0xa000000000000000000000000000000000000003", EX, "0xc000000000000000000000000000000000000003", 3), row("0xb000000000000000000000000000000000000009", null, "0xc000000000000000000000000000000000000004", 4)];
+    // A new creator funded by F: both of F's earlier creators, marked as the funder's.
+    const kin = relatedPulls("base", "0xa000000000000000000000000000000000000009", F.toUpperCase().replace("0X", "0x"), new Set([EX]), rows);
+    expect(kin.map((p) => [p.symbol, p.via])).toEqual([["c000", "funder"], ["c000", "funder"]].map(([, v], i) => [rows[i]!.symbol, v]));
+    // Funded through an exchange: nobody else.
+    expect(relatedPulls("base", "0xa000000000000000000000000000000000000008", EX, new Set([EX]), rows)).toEqual([]);
+    // Its own pull counts once, as its own, even when the funder matches too.
+    const own = relatedPulls("base", "0xa000000000000000000000000000000000000001", F, new Set([EX]), rows);
+    expect(own.filter((p) => p.via === "creator")).toHaveLength(1);
+    expect(own.filter((p) => p.via === "funder").map((p) => p.wallet)).toEqual(["0xa000000000000000000000000000000000000002"]);
+    // No funder on record: only the wallet's own.
+    expect(relatedPulls("base", "0xb000000000000000000000000000000000000009", null, new Set(), rows).map((p) => p.via)).toEqual(["creator"]);
   });
 
   it("remembers a pull a live autopsy found, once, in the data folder tests are given", () => {

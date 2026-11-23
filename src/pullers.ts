@@ -25,6 +25,13 @@ export interface PastPull {
   tx: string;
   /** Where Autopsy saw it. */
   source: "census" | "autopsy";
+  /** The wallet that first funded the puller, when CoinMarketCap had it on record. */
+  funder?: string | null;
+}
+
+/** A pull tied to this coin's creator: by the creator itself, or by a wallet the same funder set up. */
+export interface RelatedPull extends PastPull {
+  via: "creator" | "funder";
 }
 
 export const PULLERS_FILE = path.join(ROOT, "data", "pullers.json");
@@ -54,6 +61,25 @@ export function pastPulls(platform: string, wallet: string | null | undefined, r
   const byToken = new Map<string, PastPull>();
   for (const r of rows) if (key(r.platform, r.wallet) === k && !byToken.has(norm(r.token))) byToken.set(norm(r.token), r);
   return [...byToken.values()].sort((a, b) => a.ts - b.ts);
+}
+
+/**
+ * Pulls by this creator, and by other wallets its own funder set up: an operator who makes a
+ * new wallet for every coin is still one funder. A funder on the exchange list ties nobody.
+ */
+export function relatedPulls(platform: string, creator: string | null | undefined, funder: string | null | undefined, exchanges: ReadonlySet<string> = new Set(), rows = read()): RelatedPull[] {
+  const own: RelatedPull[] = pastPulls(platform, creator, rows).map((p) => ({ ...p, via: "creator" }));
+  const f = funder && !exchanges.has(funder) && !exchanges.has(norm(funder)) && (!creator || norm(funder) !== norm(creator)) ? norm(funder) : null;
+  if (!f) return own;
+  const seen = new Set(own.map((p) => norm(p.token)));
+  const kin: RelatedPull[] = [];
+  for (const r of rows) {
+    if (r.platform !== platform || !r.funder || norm(r.funder) !== f || seen.has(norm(r.token))) continue;
+    if (creator && norm(r.wallet) === norm(creator)) continue;
+    seen.add(norm(r.token));
+    kin.push({ ...r, via: "funder" });
+  }
+  return [...own, ...kin].sort((a, b) => a.ts - b.ts);
 }
 
 /** Remembers a pull a live autopsy found, so the next coin by the same wallet is flagged. */

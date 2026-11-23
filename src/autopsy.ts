@@ -8,7 +8,7 @@ import { sumStats, walletStats, type WalletStats } from "./actors.js";
 import { groupWallets, type Group, type HolderFacts } from "./cluster.js";
 import { exchangeWallets, holderDetail, liquidityList, savedFacts, tokenInfo, topHolders, type LiquidityChange, type TokenInfo } from "./sources.js";
 import { fetchSwaps, type Swap } from "./swaps.js";
-import { learnPull, pastPulls, type PastPull } from "./pullers.js";
+import { learnPull, pastPulls, relatedPulls, type RelatedPull } from "./pullers.js";
 
 /** CoinMarketCap keeps about a week of swaps. */
 export const HISTORY_MS = 7 * 86_400_000;
@@ -79,7 +79,8 @@ export interface Report {
   /** What all the coin's pools hold now, when CoinMarketCap reports it. */
   poolNowUsd: number | null;
   /** Other coins whose pool this coin's creator emptied, from Autopsy's records (the census and earlier autopsies). */
-  creatorHistory: PastPull[];
+  /** Earlier pulls by this creator, or by wallets set up by the creator's own funder (`via`). */
+  creatorHistory: RelatedPull[];
   topSellers: { wallet: string; soldUsd: number; group: string | null }[];
   timeline: TimelineRow[];
   /** The coin's traded price from just before your first buy to just after the last event shown, at most 300 points. */
@@ -149,7 +150,7 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
     insiderAddedUsd: 0,
     insiderReaddedUsd: 0,
     poolNowUsd: null,
-    creatorHistory: pastPulls(chain.platform, info.creator).filter((p) => !sameAddress(p.token, token)),
+    creatorHistory: pastPulls(chain.platform, info.creator).filter((p) => !sameAddress(p.token, token)).map((p) => ({ ...p, via: "creator" as const })),
     topSellers: [],
     timeline: mine.swaps.map((s) => ({ ts: s.ts, who: "you", side: s.side, usd: s.usd, price: s.price, tx: s.tx })),
     prices: [],
@@ -326,10 +327,13 @@ export async function autopsy(cmc: Cmc, input: AutopsyInput): Promise<Report> {
   r.insiderAddedUsd = insiderAdds;
   r.insiderReaddedUsd = readdedUsd;
   r.poolNowUsd = poolNowUsd;
+  // The creator's record, widened to the wallets its own funder set up.
+  const creatorFunder = info.creator ? (facts.get(info.creator)?.fundingSource ?? null) : null;
+  r.creatorHistory = relatedPulls(chain.platform, info.creator, creatorFunder, exchanges).filter((p) => !sameAddress(p.token, token));
   // A live finding is remembered, so the creator's next coin is flagged. Replays never write.
   if (isPull && !cmc.replaying && insiderPulls[0]) {
     const first = insiderPulls[0];
-    learnPull({ platform: chain.platform, wallet: first.wallet, token, symbol: info.symbol, usd: Math.round(pulledUsd), addedUsd: Math.round(insiderAdds), ts: first.ts, minutesAfterLaunch: info.firstTradeAt ? (first.ts - info.firstTradeAt) / 60_000 : null, tx: first.tx });
+    learnPull({ platform: chain.platform, wallet: first.wallet, funder: facts.get(first.wallet)?.fundingSource ?? null, token, symbol: info.symbol, usd: Math.round(pulledUsd), addedUsd: Math.round(insiderAdds), ts: first.ts, minutesAfterLaunch: info.firstTradeAt ? (first.ts - info.firstTradeAt) / 60_000 : null, tx: first.tx });
   }
   // Price line: the trades around your buys, extended to the last insider pull when it came later.
   let priced = market.swaps;
