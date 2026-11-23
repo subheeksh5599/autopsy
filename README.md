@@ -4,7 +4,7 @@
 
 ### Paste the meme coin you lost money on and your wallet. Autopsy tells you who took it, and links every transaction.
 
-![Tests](https://img.shields.io/badge/tests-120%20passing-2ecc71)
+![Tests](https://img.shields.io/badge/tests-121%20passing-2ecc71)
 ![Coverage](https://img.shields.io/badge/coverage-92%25%20lines%2C%20gated%20in%20CI-2ecc71)
 ![On-chain](https://img.shields.io/badge/pulls%20confirmed%20on--chain-65%2F65-ff4d00)
 ![Put back](https://img.shields.io/badge/pulls%20put%20back-0%20of%2044-ff4d00)
@@ -43,7 +43,7 @@ THE CHAIN     says it happened
 | With no API key | Working | The ELON autopsy on the keyless `/public-api` matched the keyed recording: 27 calls, `docs/proof/keyless-elon.txt` |
 | The creator's record | Working, by wallet and by funder | 55 confirmed pulls by 51 wallets in `data/pullers.json`; funders from CoinMarketCap or, when it has none, from the chain; the SLOP, UOFD and Basecat cases show it |
 | Live watch over the WebSocket | Working | 3 sessions recorded at launch, a creator pull alerted in each, replayed by `test/session.test.ts` |
-| Telegram bot | Live as [@autopsy567_bot](https://t.me/autopsy567_bot) | `/check`, `/creator`, `/census`, `/case`, `/watch`; `src/bot.ts`, `test/bot.test.ts` |
+| Telegram bot | Live as [@autopsy567_bot](https://t.me/autopsy567_bot); answered real messages on 23 Nov 2026 | `/check`, `/creator`, `/census`, `/case`, `/watch`; `src/bot.ts`, `test/bot.test.ts` |
 | Tools for AI agents (MCP) | Working | `src/mcp.ts`; the protocol exchange in `docs/proof/mcp-transcript.jsonl` |
 | Census of new coins | Solana and BNB Chain: 44 of 65 emptied, 20 Nov 2026. Base: 11 of 29 emptied, 23 Nov 2026 | `docs/census/latest.json`, `docs/census/base-2026-11-23.json`, `docs/census/base-factory.json` |
 | On-chain confirmation | 65 of 65 pulls | `npm run verify`, output in `docs/proof/verify.txt` |
@@ -463,7 +463,7 @@ Eighteen findings about the live API, keyed and keyless, and what Autopsy does a
 | Live watch, all four alert kinds | Real sessions | `fixtures/watch-*`; `test/session.test.ts`, `test/watcher.test.ts` |
 | Live autopsy through the HTTP API | Run on the hosted copy, 23 Nov 2026: `PULLED`, 34 calls, 18 credits | `GET /api/autopsy` |
 | Live watch through the HTTP API | 45 s on a busy Solana coin: 1,297 messages, 10 subscriptions, 32 credits | `POST /api/watch` |
-| Telegram bot | Live; every command tested against a fake Telegram | `src/bot.ts`; `test/bot.test.ts` |
+| Telegram bot | Live; answered real messages on 23 Nov 2026; every command also tested against a fake Telegram | `src/bot.ts`; `test/bot.test.ts` |
 | Watch warnings to a fixed chat or a webhook | Tested against a fake endpoint | `src/notify.ts`; `test/surfaces.test.ts` |
 | MCP tools | Working over stdio | `docs/proof/mcp-transcript.jsonl`; `test/surfaces.test.ts` |
 | Census | 44 of 65 emptied on 20 Nov 2026; 11 of 29 Base coins on 23 Nov 2026; both recounted under the corrected rule | `docs/census/latest.json`, `docs/census/base-2026-11-23.json` |
@@ -578,7 +578,7 @@ scripts/
   rerecord.ts     re-record every case after a change
   catch-launch.ts record live sessions on coins as they launch
   find-cases.ts, find-victims.ts, victims-of.ts, exit-candidates.ts, active.ts, busiest.ts, capture.ts   finding real cases and live coins
-test/             120 tests, see below
+test/             121 tests, see below
 fixtures/         8 recorded cases, 3 recorded live sessions
 data/             the creator's record, funders read from the chain, the exchange-wallet snapshot
 docs/             the rules (SPEC.md), proof, census, API feedback, screenshots
@@ -620,14 +620,14 @@ The hosted copy runs on a VPS. Caddy terminates HTTPS for `autopsy.187.127.137.1
 ```
 $ npm test
  Test Files  12 passed (12)
-      Tests  120 passed (120)
+      Tests  121 passed (121)
 ```
 
 | File | Tests | Covers |
 |---|---|---|
 | `test/surfaces.test.ts` | 23 | The creator's record by wallet and by funder, the census rule and its mirrors, the published census figures re-derived from the rows, the MCP server and its boundary, Telegram and webhook warnings, the committed data, settings |
 | `test/engine.test.ts` | 21 | Swap reading on real REST rows and real stream pushes, profit, every linking rule (two from real false positives), recording and replay order, retries, the key guard |
-| `test/bot.test.ts` | 11 | The bot against a fake Telegram: every command, the refusals, rate limits, watch slots, long polling, the token never logged |
+| `test/bot.test.ts` | 12 | The bot against a fake Telegram: every command, the refusals, rate limits, watch slots, long polling, the command log, the token never logged |
 | `test/watcher.test.ts` | 11 | Subscriptions, every alert kind, duplicates, thresholds, per-wallet profit, the credit cap, the creator's-record warning |
 | `test/replay.test.ts` | 10 | The eight real cases end to end, every verdict among them, plus bad input |
 | `test/verdicts.test.ts` | 10 | `EXIT` on a synthetic market; pulls, put-backs, a pull and an exit together, pool-capped holdings |
