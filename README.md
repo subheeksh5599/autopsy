@@ -512,6 +512,7 @@ dashboard/        the dashboard (Vite, React, shadcn/ui)
 | `npm run verify [-- --no-chain]` | Replay everything; read pulls back from the chain |
 | `npm run rerecord [-- case ...]` | Re-record cases against the live API |
 | `npx tsx scripts/catch-launch.ts [chain] [coins] [minutes]` | Record live sessions on new launches |
+| `npm run build:server`, `npm run start:prod` | Bundle the server to `dist/server.mjs` and run it with plain Node (what the hosted copy runs: no TypeScript compile at start-up) |
 | `npm run mcp` | The MCP server on stdio |
 | `npx tsx scripts/readd-check.ts` | The put-back check over every census pull (one call per coin) |
 | `npm run pullers` | Rebuild `data/pullers.json` from the census |

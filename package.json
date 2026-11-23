@@ -21,7 +21,9 @@
     "mcp": "tsx src/mcp.ts",
     "pullers": "tsx scripts/pullers.ts",
     "test:coverage": "vitest run --coverage",
-    "check": "tsx scripts/check.ts"
+    "check": "tsx scripts/check.ts",
+    "build:server": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outfile=dist/server.mjs",
+    "start:prod": "node dist/server.mjs"
   },
   "engines": {
     "node": ">=22.13"
@@ -33,6 +35,7 @@
     "@types/node": "^26.6.6",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.1.1",
+    "esbuild": "0.28.2",
     "fast-check": "^4.10.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

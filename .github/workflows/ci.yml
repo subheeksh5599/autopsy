@@ -17,6 +17,11 @@ jobs:
       - run: npx tsx scripts/verify.ts --no-chain
       # The numbers the README and JUDGE.md state must be the ones the repository holds.
       - run: npm run check
+      # The server bundle a deploy runs with plain node, and one request against it.
+      - run: npm run build:server
+      - run: |
+          PORT=8790 node dist/server.mjs & sleep 3
+          curl -sf localhost:8790/api/health
   site:
     runs-on: ubuntu-latest
     steps:

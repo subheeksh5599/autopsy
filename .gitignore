@@ -13,3 +13,4 @@ landing/out/
 landing/src/data/
 landing/next-env.d.ts
 dashboard/dist/
+dist/
