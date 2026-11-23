@@ -1,6 +1,6 @@
 # CoinMarketCap API: what building Autopsy found
 
-Everything below was found by real calls with a Startup-plan key between 18 and 20 November 2026. Each item says what the documentation or schema says, what the live API did, and what Autopsy does about it.
+Everything below was found by real calls with a Startup-plan key between 18 and 20 November 2026, and with no key on the keyless `/public-api` surface on 21 November 2026. Each item says what the documentation or schema says, what the live API did, and what Autopsy does about it.
 
 ## What made this project possible
 
@@ -29,9 +29,24 @@ Everything below was found by real calls with a Startup-plan key between 18 and 
 | 9 | WebSocket pushes on Solana coin channels | Quiet coins push nothing for long stretches; the per-wallet channel keeps flowing | The watcher reads the REST swap and liquidity lists whenever the swap channel has been quiet for 15 to 20 s, so a quiet stream never hides a sale. |
 | 10 | Swap direction | REST rows carry a per-leg position flag (`t0pt: open/close`); stream pushes do not, and direction must be read from `tp` with `tii`/`qi` | One reader handles both (`src/swaps.ts`), tested on real rows from each. |
 | 11 | Server errors | Bursts of HTTP 503 and 500 "system is busy" during heavy reads | Retried with backoff and never recorded (`src/cmc.ts`). |
+| 12 | `GET /v1/dex/liquidity-change/list` answer | Carries `tlu`, the coin's total pool liquidity in USD right now, which the schema does not describe | Caps the value of tokens a buyer still holds at half of it: on FIONA the last price said $1,828 and the pools held $0.0004. |
+| 13 | `maker` on the liquidity list | Works only together with `address`; on its own it returns nothing, so there is no way to ask "every pool this wallet has touched" | Keeps its own record of pulls it has confirmed (`data/pullers.json`) to recognise a creator's next coin. |
+
+## The keyless surface (`/public-api`, no key)
+
+| # | Measured | What Autopsy does |
+|---|---|---|
+| 14 | Token, swaps, liquidity changes and candles answer with no key | The whole pull verdict runs keyless: the ELON autopsy gave the same verdict and figures as the keyed recording, 27 calls, all HTTP 200 (`docs/proof/keyless-elon.txt`). |
+| 15 | Swaps with `startTime`/`endTime` answer 403 code 1013 ("doesn't support historical data access for Dex API"), but `sortType` and the `lastId` cursor work in both directions | Walks the cursor from whichever end of the week is nearer the window and filters by time itself (`src/swaps.ts`). |
+| 16 | Holder list and detail answer, then 429 code 1022 ("limit for anonymous access") within a few calls | Skips holder records after the first refusal and says what that left out. |
+| 17 | `/v1/dex/new/list` and `/v1/exchange/assets` answer 403 code 1005 ("An API Key is required") | The census needs a key; exchange wallets come from a committed snapshot of the keyed answer. |
+| 18 | Keyless answers still report `credit_count` | Shown in the trace as reported; nothing is charged to anyone. |
 
 ## Small requests
 
 - Return `fundingSource` for past holders too, or keep it for a week after a wallet exits. It is the field that answers "who was that".
 - Document the `filter` shapes for the leaderboard endpoints with an example.
 - Send the welcome message the docs describe, or document the idle timeout.
+- Document `tlu` on the liquidity list. It is the number that tells a holder whether their tokens can still be sold.
+- Accept `maker` without `address` on the liquidity list. "Has this wallet emptied pools before?" is the first question a buyer should be able to ask about a new coin's creator.
+- Say which parameters the keyless surface refuses (1013 on dated swap queries) in the reference, next to each endpoint.
