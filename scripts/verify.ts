@@ -16,6 +16,12 @@ import { Watcher } from "../src/watcher.js";
 const FIX = path.join(ROOT, "fixtures");
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 let failures = 0;
+/** Every pull read back from the chain, across cases, sessions and the census. */
+const chain = { checked: 0, confirmed: 0 };
+const tally = (good: boolean) => {
+  chain.checked++;
+  if (good) chain.confirmed++;
+};
 
 console.log("1. Recorded autopsy cases (replayed, no key)");
 for (const id of readdirSync(FIX).sort()) {
@@ -29,6 +35,7 @@ for (const id of readdirSync(FIX).sort()) {
       for (const p of r.pulls.filter((x) => x.byCreator || x.group)) {
         const k = await checkPull(r.chain.platform, p.tx, p.wallet);
         const good = k.signedByWallet && k.succeeded && k.removesLiquidity;
+        tally(good);
         if (!good) failures++;
         console.log(`   ${"".padEnd(12)} on-chain: ${good ? "confirmed" : "NOT CONFIRMED"} · ${p.tx.slice(0, 10)}… signed by the creator ${p.wallet.slice(0, 8)}… · ${k.evidence ?? "no removal found"}${k.nativeReceived !== null ? ` · +${k.nativeReceived.toFixed(2)} SOL` : ""}`);
       }
@@ -58,6 +65,7 @@ for (const id of readdirSync(FIX).sort()) {
       if (process.argv.includes("--no-chain") || !a.tx) continue;
       const k = await checkPull(c.platform, a.tx, a.wallets[0]!);
       const good = k.signedByWallet && k.succeeded && k.removesLiquidity;
+      tally(good);
       if (!good) failures++;
       console.log(`              on-chain: ${good ? "confirmed" : "NOT CONFIRMED"} · ${a.tx.slice(0, 10)}… signed by ${a.wallets[0]!.slice(0, 8)}… · ${k.evidence ?? "no removal found"}${k.nativeReceived !== null ? ` · +${k.nativeReceived.toFixed(2)} SOL` : ""}`);
     }
@@ -77,6 +85,7 @@ if (!process.argv.includes("--no-chain") && existsSync(censusFile)) {
     const c: PullCheck = await checkPull(String(r.chain), String(r.pullTx), String(r.pullWallet));
     r.onchain = { signedByWallet: c.signedByWallet, succeeded: c.succeeded, removesLiquidity: c.removesLiquidity, evidence: c.evidence, instructions: c.instructions, nativeReceived: c.nativeReceived, error: c.error ?? null };
     const good = c.signedByWallet && c.succeeded && c.removesLiquidity;
+    tally(good);
     if (good) ok++;
     console.log(`   ${String(r.chain).padEnd(7)}${String(r.symbol).slice(0, 12).padEnd(13)} ${good ? "confirmed" : "NOT CONFIRMED"} · ${usd(Number(r.insiderPullUsd)).padStart(9)} · ${c.evidence ?? "no removal found"}${c.nativeReceived !== null ? ` · wallet received ${c.nativeReceived.toFixed(2)} SOL` : ""}${c.error ? ` · ${c.error}` : ""}`);
     await new Promise((ok2) => setTimeout(ok2, 250));
@@ -86,5 +95,12 @@ if (!process.argv.includes("--no-chain") && existsSync(censusFile)) {
   console.log(`   ${ok}/${pulled.length} pulls confirmed on-chain: signed by the named wallet, succeeded, removed liquidity`);
 }
 
+const readdFile = path.join(ROOT, "docs", "census", "readd-check.json");
+if (existsSync(readdFile)) {
+  const s = (JSON.parse(readFileSync(readdFile, "utf8")) as { summary: { pulls: number; noReadd: number; checkedAt: string } }).summary;
+  console.log(`\n4. Put back afterwards (scripts/readd-check.ts, ${s.checkedAt.slice(0, 10)})\n   ${s.noReadd} of ${s.pulls} pulling wallets put nothing back into any pool of the coin`);
+}
+
+if (chain.checked) console.log(`\n${chain.confirmed}/${chain.checked} pulls confirmed on-chain overall (recorded cases, live sessions and census)`);
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");
 process.exit(failures ? 1 : 0);
