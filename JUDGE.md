@@ -9,10 +9,11 @@ You paste a meme coin you lost money on and your wallet. Autopsy reads every tra
 ## Try it in two minutes, in the browser
 
 1. Open https://autopsy.187.127.137.136.sslip.io/dashboard/#/cases and click **SLOP**. The verdict is *Pool emptied*; the red card underneath shows the same creator emptied another coin's pool seven minutes earlier. Every transaction opens on the chain's explorer.
-2. Click **UOFD** (Base). The creator is a fresh wallet, but the red card names three other coins emptied by creators that the same wallet funded: one operator, a new wallet for each coin.
-3. Click **Dot**. The honest negative: 396 unrelated sellers, no hidden seller.
-4. Open **Live watch** and play **HUBLEND**: a stream recorded as the coin launched, in which the creator's $104,341 pull arrives as an alert.
-5. Open **Autopsy**, pick a chain, paste any coin and wallet from the last seven days, and run it live.
+2. Click **UOFD** (Base). The creator is a fresh wallet, but the red card names three other coins emptied by creators that the same wallet funded: one operator, a new wallet for each coin. **Basecat** shows the same for a creator CoinMarketCap has no funder for: the funder was read from the chain.
+3. Click **IMAGINE**. The other verdict: no pool pull, but the creator and 19 linked wallets (15 tagged as its launch bundle, 10 sharing a funder) made 65% of the selling while this buyer bought; one of them sold $72,653 alone. Each wallet in the group lists why it is there.
+4. Click **Dot**. The honest negative: 396 unrelated sellers, no hidden seller.
+5. Open **Live watch** and play **HUBLEND**: a stream recorded as the coin launched, in which the creator's $104,341 pull arrives as an alert.
+6. Open **Autopsy**, pick a chain, paste any coin and wallet from the last seven days, and run it live.
 
 Or message **@autopsy567_bot** on Telegram: `/case slop`, `/census`, `/check <chain> <coin> <wallet>`.
 

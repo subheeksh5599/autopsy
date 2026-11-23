@@ -13,7 +13,7 @@ npm ci
 npx tsx scripts/verify.ts --no-chain
 ```
 
-Replays the seven recorded real losses (Solana, BNB Chain and Base) and the three live sessions from CoinMarketCap's recorded answers: same requests, same order, same verdicts. Drop `--no-chain` to also read every pull back from the public nodes of Solana, BNB Chain and Base and confirm the named wallet signed it, it succeeded, and it removed liquidity. The output of a full run is committed in [`docs/proof/verify.txt`](docs/proof/verify.txt).
+Replays the eight recorded real losses (Solana, BNB Chain and Base, every verdict among them) and the three live sessions from CoinMarketCap's recorded answers: same requests, same order, same verdicts. Drop `--no-chain` to also read every pull back from the public nodes of Solana, BNB Chain and Base and confirm the named wallet signed it, it succeeded, and it removed liquidity. The output of a full run is committed in [`docs/proof/verify.txt`](docs/proof/verify.txt).
 
 ## 2. Run a live autopsy with no key (1 to 2 minutes)
 
@@ -48,6 +48,7 @@ http://localhost:8790 is the landing page; http://localhost:8790/dashboard/ is t
 
 - **Real cases → SLOP.** The creator emptied the pool six minutes after the buyer got in, and the red card at the top shows it had emptied another coin's pool seven minutes before that.
 - **Real cases → UOFD.** A Base loss where the creator is a fresh wallet; the red card names three other coins emptied by creators the same wallet funded.
+- **Real cases → IMAGINE.** A real `EXIT`: no pull, but the creator and 19 linked wallets, most of them its launch bundle, made 65% of the selling while this buyer bought.
 - **Real cases → Dot.** The honest negative: 396 unrelated sellers, no hidden seller. Scroll to the wallet map.
 - **Live watch → HUBLEND.** A stream recorded as the coin launched, played back: the creator's $104,341 pull arrives as an alert.
 - **Census.** 65 new coins, 44 emptied, each pull confirmed on-chain, none put back.
