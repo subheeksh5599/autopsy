@@ -16,6 +16,7 @@ import { CHAINS, ROOT, loadEnv, sameAddress } from "../src/env.js";
 import { exchangeWallets, holderDetail, liquidityChanges, tokenInfo, topHolders } from "../src/sources.js";
 import { fetchSwaps } from "../src/swaps.js";
 import { walletStats, sumStats } from "../src/actors.js";
+import { tally } from "../src/census-rule.js";
 
 loadEnv();
 const chains = (process.argv[2] ?? "solana,bsc").split(",");
@@ -25,10 +26,6 @@ const cmc = new Cmc({ key: process.env.CMC_API_KEY });
 const now = Date.now();
 const exchanges = await exchangeWallets(cmc);
 
-/** A linked group that sold at least this share of a coin's early selling "dumped" it. */
-const DUMP_SHARE = 0.3;
-/** Coins with less early selling than this are too small to say anything about. */
-const MIN_SELL_USD = 1_000;
 
 interface CoinRow {
   chain: string;
@@ -41,6 +38,8 @@ interface CoinRow {
   swaps: number;
   truncated: boolean;
   sellUsd: number;
+  /** What buyers put in during the window. */
+  buyUsd: number;
   /** Share of the early selling done by the biggest linked group (strong links only). */
   topGroupShare: number;
   topGroupWallets: number;
@@ -80,6 +79,7 @@ for (const c of chains) {
       const { swaps, truncated } = await fetchSwaps(cmc, { platform: chain.platform, token, start: info.firstTradeAt, end, maxPages: 20 });
       const sells = swaps.filter((s) => s.side === "sell" && !s.excluded);
       const sellUsd = sells.reduce((n, s) => n + s.usd, 0);
+      const buyUsd = swaps.filter((s) => s.side === "buy" && !s.excluded).reduce((n, s) => n + s.usd, 0);
       const firstBlock = swaps.reduce<number | null>((m, s) => (s.block !== null && (m === null || s.block < m) ? s.block : m), null);
       const soldBy = new Map<string, number>();
       for (const s of sells) soldBy.set(s.maker, (soldBy.get(s.maker) ?? 0) + s.usd);
@@ -111,6 +111,7 @@ for (const c of chains) {
         swaps: swaps.length,
         truncated,
         sellUsd,
+        buyUsd,
         topGroupShare: top && sellUsd > 0 ? top.sold / sellUsd : 0,
         topGroupWallets: top?.g.wallets.length ?? 0,
         topGroupReasons: top ? [...new Set(top.g.links.map((l) => l.kind))] : [],
@@ -129,7 +130,7 @@ for (const c of chains) {
       const x = rows[rows.length - 1]!;
       console.error(`${chain.platform} ${x.symbol.padEnd(10)} sold $${Math.round(x.sellUsd)} · top group ${Math.round(x.topGroupShare * 100)}% (${x.topGroupWallets}) · insiders added $${Math.round(x.insiderAddUsd)} took $${Math.round(x.insiderPullUsd)}${x.minutesToPull !== null ? ` after ${x.minutesToPull.toFixed(0)} min` : ""} · ${cmc.creditsUsed} cr`);
     } catch (e) {
-      rows.push({ chain: chain.platform, token, symbol: String(r.sym ?? ""), creator: null, pullWallet: null, launchedAt: "", swaps: 0, truncated: false, sellUsd: 0, topGroupShare: 0, topGroupWallets: 0, topGroupReasons: [], topGroupProfitUsd: 0, topGroupHasCreator: false, creatorSoldUsd: 0, insiderPullUsd: 0, insiderAddUsd: 0, minutesToPull: null, netFromPoolUsd: 0, pullTx: null, peakToNow: null, error: (e as Error).message });
+      rows.push({ chain: chain.platform, token, symbol: String(r.sym ?? ""), creator: null, pullWallet: null, launchedAt: "", swaps: 0, truncated: false, sellUsd: 0, buyUsd: 0, topGroupShare: 0, topGroupWallets: 0, topGroupReasons: [], topGroupProfitUsd: 0, topGroupHasCreator: false, creatorSoldUsd: 0, insiderPullUsd: 0, insiderAddUsd: 0, minutesToPull: null, netFromPoolUsd: 0, pullTx: null, peakToNow: null, error: (e as Error).message });
     }
     // Progress survives a crash: every finished coin is on disk.
     writeFileSync(path.join(ROOT, "docs", "census", process.env.CENSUS_NAME ? `${process.env.CENSUS_NAME}.partial.json` : "partial.json"), JSON.stringify(rows));
@@ -141,32 +142,12 @@ for (const c of chains) {
   }));
 }
 
-const counted = rows.filter((r) => !r.error && r.sellUsd >= MIN_SELL_USD);
-const dumped = counted.filter((r) => r.topGroupShare >= DUMP_SHARE);
-/** "Emptied": insiders took out at least $200 and at least as much as they put in. */
-const isPulled = (r: CoinRow) => r.insiderPullUsd >= 200 && r.netFromPoolUsd >= 0;
-const pulled = counted.filter(isPulled);
-const either = counted.filter((r) => r.topGroupShare >= DUMP_SHARE || isPulled(r));
-const median = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]! : 0);
 const summary = {
   ranAt: new Date(now).toISOString(),
   chains,
   windowHours: hours,
-  coinsListed: rows.length,
-  coinsCounted: counted.length,
   sample: "Coins CoinMarketCap lists as new, aged 2 to 48 hours, with at least $5,000 of 24h volume, taken evenly from four age bands.",
-  rule: `A coin counts when its first ${hours}h had at least $${MIN_SELL_USD} of selling. "Dumped by one group" = one group of wallets tied by strong evidence (same funder within 6 h, funded by a member, CoinMarketCap's launch-bundle tag on 20 or fewer wallets, or the creator) made at least ${DUMP_SHARE * 100}% of that selling. "Pool emptied by insiders" = the creator or such a group removed at least $200 of liquidity and at least as much as it had added.`,
-  dumpedByOneGroup: { coins: dumped.length, share: counted.length ? dumped.length / counted.length : 0 },
-  poolPulledByInsiders: {
-    coins: pulled.length,
-    share: counted.length ? pulled.length / counted.length : 0,
-    medianMinutesToPull: median(pulled.map((r) => r.minutesToPull ?? 0)),
-    takenFromBuyersUsd: Math.round(pulled.reduce((n, r) => n + r.netFromPoolUsd, 0)),
-    medianTakenUsd: Math.round(median(pulled.map((r) => r.netFromPoolUsd))),
-  },
-  either: { coins: either.length, share: counted.length ? either.length / counted.length : 0 },
-  medianTopGroupShare: median(counted.map((r) => r.topGroupShare)),
-  groupProfitUsd: Math.round(dumped.reduce((n, r) => n + Math.max(0, r.topGroupProfitUsd), 0)),
+  ...tally(rows, hours),
   credits: cmc.creditsUsed,
   calls: cmc.calls.length,
 };

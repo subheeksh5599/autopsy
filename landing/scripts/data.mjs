@@ -10,7 +10,8 @@ const readd = JSON.parse(readFileSync(path.join(here, "..", "..", "docs", "censu
 const registry = JSON.parse(readFileSync(path.join(here, "..", "..", "data", "pullers.json"), "utf8"));
 const s = census.summary;
 
-const counted = census.coins.filter((r) => !r.error && r.sellUsd >= 1000);
+// The census rule, mirrored from src/census-rule.ts (test/surfaces.test.ts keeps the copies equal).
+const counted = census.coins.filter((r) => !r.error && (r.sellUsd >= 1000 || (r.buyUsd ?? 0) >= 1000));
 const pulled = counted
   .filter((r) => r.insiderPullUsd >= 200 && r.netFromPoolUsd >= 0 && r.minutesToPull !== null)
   .map((r) => ({

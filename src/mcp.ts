@@ -13,6 +13,7 @@ import { Cmc } from "./cmc.js";
 import { autopsy, type Report } from "./autopsy.js";
 import { CHAINS, ROOT, loadEnv, normAddress } from "./env.js";
 import { pastPulls } from "./pullers.js";
+import { isEmptied, type CensusRow } from "./census-rule.js";
 
 loadEnv();
 const key = process.env.CMC_KEYLESS === "1" ? "" : (process.env.CMC_API_KEY ?? "");
@@ -99,7 +100,7 @@ export const TOOLS: Tool[] = [
       const c = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "latest.json"), "utf8")) as { summary: Json & { poolPulledByInsiders: Json; onchain?: Json }; coins: Json[] };
       const top = Math.min(25, Math.max(1, Number(a.top ?? 5) || 5));
       const pulled = (c.coins as { error?: string; sellUsd: number; insiderPullUsd: number; netFromPoolUsd: number; symbol: string; chain: string; token: string; minutesToPull: number | null; pullTx: string | null }[])
-        .filter((r) => !r.error && r.sellUsd >= 1000 && r.insiderPullUsd >= 200 && r.netFromPoolUsd >= 0)
+        .filter((r) => isEmptied(r as unknown as CensusRow))
         .sort((x, y) => y.netFromPoolUsd - x.netFromPoolUsd);
       const readd = existsSync(path.join(ROOT, "docs", "census", "readd-check.json")) ? (JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "readd-check.json"), "utf8")) as { summary: Json }).summary : null;
       return {

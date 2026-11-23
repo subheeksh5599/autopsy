@@ -1,4 +1,5 @@
 // Creator history, the agent surface, and where warnings are sent.
+import { MIN_USD, isCounted, isEmptied } from "../src/census-rule.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,6 +13,21 @@ const registry = JSON.parse(readFileSync(PULLERS_FILE, "utf8")) as { pulls: Past
 const census = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "latest.json"), "utf8")) as { coins: { token: string; pullTx: string | null; pullWallet?: string | null; onchain?: { signedByWallet: boolean; succeeded: boolean; removesLiquidity: boolean } }[] };
 
 const baseCheck = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "base-factory.json"), "utf8")) as { rows: { token: string; pullTx: string | null; creator: string; funder: string | null; onchain: { signedByWallet: boolean; succeeded: boolean; removesLiquidity: boolean } | null }[] };
+
+describe("the census rule", () => {
+  it("is one rule: the landing page and the dashboard count coins exactly as src/census-rule.ts does", () => {
+    const mirror = "!r.error && (r.sellUsd >= 1000 || (r.buyUsd ?? 0) >= 1000)";
+    for (const f of ["landing/scripts/data.mjs", "dashboard/src/pages/Census.tsx"]) expect(readFileSync(path.join(ROOT, f), "utf8"), f).toContain(mirror);
+    expect(MIN_USD).toBe(1000);
+    const row = { sellUsd: 0, insiderPullUsd: 62_685, netFromPoolUsd: 36_876, topGroupShare: 0, topGroupProfitUsd: 0, minutesToPull: 35 };
+    // Base: buyers put money in and never got to sell. Selling alone would not count it.
+    expect(isCounted({ ...row, buyUsd: 40_000 })).toBe(true);
+    expect(isCounted(row)).toBe(false);
+    expect(isEmptied({ ...row, buyUsd: 40_000 })).toBe(true);
+    expect(isCounted({ ...row, buyUsd: 999, sellUsd: 999 })).toBe(false);
+    expect(isCounted({ ...row, error: "x", buyUsd: 5_000 })).toBe(false);
+  });
+});
 
 describe("creator history", () => {
   it("lists only pulls the census or the Base check holds, each confirmed on the chain", () => {

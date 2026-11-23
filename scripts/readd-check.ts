@@ -2,6 +2,7 @@
 // afterwards, into the same pool or another pool of the same coin? A pull that comes
 // back is a rebalance or a migration, not money taken from buyers.
 //   npx tsx scripts/readd-check.ts            (live; about one call per pulled coin)
+import { isEmptied } from "../src/census-rule.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Cmc } from "../src/cmc.js";
@@ -14,7 +15,7 @@ if (!key) throw new Error("CMC_API_KEY is not set");
 const cmc = new Cmc({ key });
 
 const census = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "latest.json"), "utf8"));
-const pulled = census.coins.filter((r: any) => !r.error && r.sellUsd >= 1000 && r.insiderPullUsd >= 200 && r.netFromPoolUsd >= 0 && r.pullTx);
+const pulled = census.coins.filter((r: any) => isEmptied(r) && r.pullTx);
 
 const SIX_HOURS = 6 * 3600_000;
 const rows = [];

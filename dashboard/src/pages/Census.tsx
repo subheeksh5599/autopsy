@@ -12,7 +12,8 @@ import { chainName, day, pct, short, txUrl, usd, usdFull } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 export const isPulled = (r: CensusCoin) => r.insiderPullUsd >= 200 && r.netFromPoolUsd >= 0;
-export const counted = (coins: CensusCoin[]) => coins.filter((r) => !r.error && r.sellUsd >= 1000);
+// The census rule, mirrored from src/census-rule.ts (test/surfaces.test.ts keeps the copies equal).
+export const counted = (coins: CensusCoin[]) => coins.filter((r) => !r.error && (r.sellUsd >= 1000 || (r.buyUsd ?? 0) >= 1000));
 
 const BUCKETS = [
   { label: "< 1 min", max: 1 },

@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ROOT } from "../src/env.js";
 import { PULLERS_FILE, type PastPull } from "../src/pullers.js";
+import { isEmptied, type CensusRow } from "../src/census-rule.js";
 
 interface Row {
   chain: string;
@@ -26,7 +27,7 @@ interface Row {
 const census = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "latest.json"), "utf8")) as { summary: { ranAt: string }; coins: Row[] };
 // The census rule for "emptied", and only pulls the chain itself confirmed.
 const pulls: PastPull[] = census.coins
-  .filter((r) => !r.error && r.sellUsd >= 1000 && r.insiderPullUsd >= 200 && r.netFromPoolUsd >= 0 && r.pullTx && r.pullWallet)
+  .filter((r) => isEmptied(r as unknown as CensusRow) && r.pullTx && r.pullWallet)
   .filter((r) => r.onchain?.signedByWallet && r.onchain.succeeded && r.onchain.removesLiquidity)
   .map((r) => ({
     platform: r.chain,

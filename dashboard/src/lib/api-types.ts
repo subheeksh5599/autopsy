@@ -169,6 +169,7 @@ export interface CensusCoin {
   launchedAt: string;
   swaps: number;
   sellUsd: number;
+  buyUsd?: number;
   topGroupShare: number;
   topGroupWallets: number;
   topGroupReasons: string[];
