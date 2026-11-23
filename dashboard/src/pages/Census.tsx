@@ -71,6 +71,36 @@ export function CensusPage() {
         />
       </div>
 
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat
+          label="Put back afterwards"
+          value={census.putBack ? (census.putBack.noReadd === census.putBack.pulls ? "None" : `${census.putBack.pulls - census.putBack.noReadd}`) : "not checked"}
+          sub={census.putBack ? `of ${census.putBack.pulls} pulling wallets re-added to any pool of the coin · checked ${day(census.putBack.checkedAt)} UTC` : undefined}
+        />
+        <Stat label="Creators who did it twice" value={census.creators ? `${census.creators.repeat.length} of ${census.creators.wallets}` : "n/a"} tone="danger" sub="emptied two coins within a day" />
+        {census.creators && census.creators.repeat.length > 0 && (
+          <Card size="sm" className="col-span-2">
+            <CardContent>
+              <div className="text-xs font-medium text-muted-foreground">Same wallet, two coins</div>
+              <div className="mt-2 grid gap-1.5 text-sm">
+                {census.creators.repeat.map((ps) => (
+                  <div key={ps[0]!.wallet} className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="addr">{short(ps[0]!.wallet)}</span>
+                    {ps.map((p, i) => (
+                      <span key={p.tx}>
+                        {i > 0 && <span className="text-muted-foreground">then </span>}
+                        <span className="font-semibold">{p.symbol}</span> <span className="num text-destructive">{usd(p.usd)}</span>
+                      </span>
+                    ))}
+                    <span className="num text-xs text-muted-foreground">{Math.round((ps[ps.length - 1]!.ts - ps[0]!.ts) / 60_000)} min apart</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
         <Card>
           <CardHeader>

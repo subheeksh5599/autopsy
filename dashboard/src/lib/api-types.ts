@@ -197,6 +197,10 @@ export interface Census {
     calls: number;
   };
   coins: CensusCoin[];
+  /** Did any pulling wallet put the liquidity back afterwards? */
+  putBack: { pulls: number; noReadd: number; readdAtLeast70: number; readdPartial: number; checkedAt: string } | null;
+  /** Creators in the census that emptied more than one coin. */
+  creators: { wallets: number; repeat: PastPull[][] } | null;
 }
 
 export async function get<T>(path: string): Promise<T> {
