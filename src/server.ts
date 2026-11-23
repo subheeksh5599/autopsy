@@ -353,4 +353,6 @@ const server = createServer(async (req, res) => {
 
 await loadCases();
 await loadSessions();
-server.listen(port, () => console.log(`autopsy on http://localhost:${port} · ${MODE === "live" ? "live" : MODE === "keyless" ? "keyless (no key: live autopsies on the public tier, recorded watches)" : "recorded cases only"} · ${cases.size} recorded cases`));
+/** Behind a reverse proxy set HOST=127.0.0.1: the rate limit reads x-forwarded-for, which only the proxy may set. */
+const host = process.env.HOST || undefined;
+server.listen(port, host, () => console.log(`autopsy on http://localhost:${port} · ${MODE === "live" ? "live" : MODE === "keyless" ? "keyless (no key: live autopsies on the public tier, recorded watches)" : "recorded cases only"} · ${cases.size} recorded cases`));

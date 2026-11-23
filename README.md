@@ -452,6 +452,7 @@ Eighteen findings about the live API, keyed and keyless,, and what Autopsy does 
 | `CMC_KEYLESS` | `1` to use the keyless tier even with a key set |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Where a live watch sends its warnings |
 | `WATCH_WEBHOOK_URL` | An `https://` URL that receives each warning as JSON |
+| `HOST` | `127.0.0.1` behind a reverse proxy, so only the proxy can set `x-forwarded-for`, which the rate limit reads |
 | `PORT` | Server port, default 8790 |
 | `WATCH_CREDIT_CAP` | Credits one public live watch may spend before it stops, default 300 |
 | `SOLANA_RPC_URL`, `BSC_RPC_URL`, `BASE_RPC_URL` | Public RPC used only by `npm run verify`; sensible defaults built in |
