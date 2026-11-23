@@ -20,8 +20,8 @@ jobs:
       # The server bundle a deploy runs with plain node, and one request against it.
       - run: npm run build:server
       - run: |
-          PORT=8790 node dist/server.mjs & sleep 3
-          curl -sf localhost:8790/api/health
+          PORT=8790 HOST=127.0.0.1 node dist/server.mjs &
+          for i in $(seq 1 30); do curl -sf 127.0.0.1:8790/api/health && exit 0; sleep 1; done; exit 1
   site:
     runs-on: ubuntu-latest
     steps:
