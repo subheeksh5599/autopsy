@@ -393,7 +393,7 @@ Eighteen findings about the live API, keyed and keyless,, and what Autopsy does 
 | Put back afterwards | 0 of 44 | `docs/census/readd-check.json` |
 | Live autopsy through the HTTP API | Run on a wallet that was never recorded (a NIGHTS buyer): `PULLED`, 8 credits | `GET /api/autopsy` |
 | Live watch through the HTTP API | 45 s on a busy Solana coin: 1,297 messages, 10 subscriptions, 32 credits | `POST /api/watch` |
-| Hosted deployment | Not deployed | |
+| Hosted deployment | Live on a VPS behind Caddy (HTTPS), bundled server under pm2 | https://autopsy.187.127.137.136.sslip.io |
 
 ## Attack → test
 
