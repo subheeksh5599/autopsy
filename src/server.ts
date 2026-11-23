@@ -13,6 +13,7 @@ import { CHAINS, ROOT, loadEnv } from "./env.js";
 import { Playback, Stream, streamFile } from "./stream.js";
 import { Watcher, type Snapshot } from "./watcher.js";
 import { notifier } from "./notify.js";
+import { PULLERS_FILE, type PastPull } from "./pullers.js";
 
 loadEnv();
 const argv = process.argv.slice(2);
@@ -300,7 +301,17 @@ const server = createServer(async (req, res) => {
     }
     if (url.pathname === "/api/census") {
       const f = path.join(ROOT, "docs", "census", "latest.json");
-      return existsSync(f) ? json(res, 200, JSON.parse(readFileSync(f, "utf8"))) : json(res, 404, { error: "no census has been run yet" });
+      if (!existsSync(f)) return json(res, 404, { error: "no census has been run yet" });
+      const extra = (name: string) => (existsSync(name) ? JSON.parse(readFileSync(name, "utf8")) : null);
+      const readd = extra(path.join(ROOT, "docs", "census", "readd-check.json")) as { summary: unknown } | null;
+      const reg = extra(PULLERS_FILE) as { wallets: number; walletsWithMoreThanOne: number; pulls: PastPull[] } | null;
+      const counts = new Map<string, PastPull[]>();
+      for (const p of reg?.pulls ?? []) counts.set(p.wallet, [...(counts.get(p.wallet) ?? []), p]);
+      return json(res, 200, {
+        ...JSON.parse(readFileSync(f, "utf8")),
+        putBack: readd?.summary ?? null,
+        creators: reg ? { wallets: reg.wallets, repeat: [...counts.values()].filter((x) => x.length > 1) } : null,
+      });
     }
     if (url.pathname === "/api/watch" && req.method === "POST") {
       const b = await body(req);
