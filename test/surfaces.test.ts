@@ -1,5 +1,5 @@
 // Creator history, the agent surface, and where warnings are sent.
-import { MIN_USD, isCounted, isEmptied } from "../src/census-rule.js";
+import { MIN_USD, isCounted, isEmptied, tally } from "../src/census-rule.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -26,6 +26,23 @@ describe("the census rule", () => {
     expect(isEmptied({ ...row, buyUsd: 40_000 })).toBe(true);
     expect(isCounted({ ...row, buyUsd: 999, sellUsd: 999 })).toBe(false);
     expect(isCounted({ ...row, error: "x", buyUsd: 5_000 })).toBe(false);
+  });
+});
+
+describe("the published census figures", () => {
+  it("are the rule applied to the committed rows: 44 of 65 on Solana and BNB Chain, 11 of 29 on Base", () => {
+    const main = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "latest.json"), "utf8"));
+    const t = tally(main.coins, 2);
+    expect([t.poolPulledByInsiders.coins, t.coinsCounted]).toEqual([44, 65]);
+    expect(t.poolPulledByInsiders.medianMinutesToPull).toBeCloseTo(12.45, 2);
+    expect(t.poolPulledByInsiders.takenFromBuyersUsd).toBe(1_251_556);
+    expect(t).toMatchObject({ coinsCounted: main.summary.coinsCounted, poolPulledByInsiders: main.summary.poolPulledByInsiders, rule: main.summary.rule });
+    const base = JSON.parse(readFileSync(path.join(ROOT, "docs", "census", "base-2026-11-23.json"), "utf8"));
+    const b = tally(base.coins, 2);
+    expect([b.poolPulledByInsiders.coins, b.coinsCounted]).toEqual([11, 29]);
+    expect(b.poolPulledByInsiders.takenFromBuyersUsd).toBe(828_512);
+    expect(b).toMatchObject({ coinsCounted: base.summary.coinsCounted, poolPulledByInsiders: base.summary.poolPulledByInsiders });
+    expect(tally([], 2).poolPulledByInsiders.share).toBe(0);
   });
 });
 

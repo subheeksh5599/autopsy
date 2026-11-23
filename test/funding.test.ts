@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { chainFunder, knownFunder, rememberFunder, type Rpc } from "../src/funding.js";
 
 const W = "0x44303a1a02d464d5a35d01b63fcc79d18f30fcf7";
@@ -69,6 +69,25 @@ describe("first funder from the chain", () => {
       throw new Error(method);
     };
     expect(await chainFunder("solana", wallet, rpc)).toEqual({ wallet, funder, tx: "sig1002", at: (1_795_000_000 - 1002) * 1000, how: "transfer" });
+  });
+
+  it("waits and retries when the public node is busy, and reports a node's own error", async () => {
+    const answers = [{ status: 429 }, { status: 503 }, { status: 200, body: { result: "0x10" } }, { status: 200, body: { error: { message: "header not found" } } }];
+    vi.stubGlobal("fetch", async () => {
+      const a = answers.shift()!;
+      return { status: a.status, json: async () => a.body };
+    });
+    vi.useFakeTimers();
+    try {
+      // First call: two busy answers, then the head block; second call: the node's error.
+      const run = chainFunder("base", W).catch((e: Error) => e.message);
+      await vi.runAllTimersAsync();
+      expect(await run).toBe("eth_getBalance: header not found");
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+    await expect(chainFunder("dogechain", W)).rejects.toThrow(/no RPC for dogechain/);
   });
 
   it("keeps a live lookup, once, in the data folder tests are given", () => {
