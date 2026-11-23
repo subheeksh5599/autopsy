@@ -1,0 +1,64 @@
+$ npx tsx scripts/exit-hunt.ts solana 25 3    # 2026-11-23, keyed
+25 coins 15-90 min old on Solana
+DCTY         1 groups · 2 wallets · 2 group sells · 265 buyers then · 36 cr
+  NO_HIDDEN_SELLER  Avs8hX8SwisbqzDYHt95r6ssLjaE6yszXStSsDgGLjC1 bought $116 · No linked wallets were selling while you bought. 271 unrelated wallets sold $14,507 in that window.
+  NO_HIDDEN_SELLER  GSHi52m79LrdwCRs5VYrS1SAEtTLGEcdysHux1SdzvAU bought $110 · No linked wallets were selling while you bought. 319 unrelated wallets sold $18,628 in that window.
+  NO_HIDDEN_SELLER  8UhHNNMks7hw2rBZahrSJQRFVEtC8mPrYwSazrqv1H8d bought $110 · No linked wallets were selling while you bought. 306 unrelated wallets sold $17,536 in that window.
+无限手套         1 groups · 8 wallets · 57 group sells · 428 buyers then · 148 cr
+  PULLED            AweAtA7G5njsU7kjy5C8dpVLAfVbjW7cnaq4dDu8oAJx bought $215 · You weren't unlucky, the pool was emptied. 3 minutes after your first buy, the coin's creator took $32,741 of liquidity out of the pool you were trading in, $20,459 more than it had put in. There was little left to sell into.
+  PULLED            4mSZLtsWRJteMz6KZnpfdpS83FNBMqyJqv8g6jmAuYbd bought $192 · You weren't unlucky, the pool was emptied. 3 minutes after your first buy, the coin's creator took $32,741 of liquidity out of the pool you were trading in, $20,459 more than it had put in. There was little left to sell into.
+  PULLED            3NB2Zz8tf98SA7dSLVgKTeDveV2othkMaEsQuvZWswAS bought $185 · You weren't unlucky, the pool was emptied. 2 minutes after your first buy, the coin's creator took $32,741 of liquidity out of the pool you were trading in, $20,459 more than it had put in. There was little left to sell into.
+TOOT         12 groups · 82 wallets · 241 group sells · 105 buyers then · 222 cr
+  PULLED            13Q2SJ2btKyQGkc4mTipVx7k8oAd2iWnwWcarxdmcVNC bought $209 · You weren't unlucky, the pool was emptied. 2 minutes after your first buy, the coin's creator took $19,179 of liquidity out of the pool you were trading in, $11,233 more than it had put in. There was little left to sell into.
+Greatest     0 groups · 0 wallets · 0 group sells · 0 buyers then · 264 cr
+无限手套         11 groups · 75 wallets · 364 group sells · 481 buyers then · 292 cr
+ADYTUM       2 groups · 5 wallets · 25 group sells · 1866 buyers then · 331 cr
+  PULLED            4dBttFMy17Cx5YTzGLCWNJ1QXkRvb8G3JNbS6edc4M3A bought $420 · You weren't unlucky, the pool was emptied. 13 minutes after your first buy, the coin's creator took $37,136 of liquidity out of the pool you were trading in, $22,688 more than it had put in. There was little left to sell into.
+  PULLED            7TkiF5SduifG6S3AEZuPMuSx6JWm1fLRe3oDxMrmqkAK bought $302 · You weren't unlucky, the pool was emptied. 11 minutes after your first buy, the coin's creator took $37,136 of liquidity out of the pool you were trading in, $22,688 more than it had put in. There was little left to sell into.
+  PULLED            5JiFhdhpWyrmspdqU7nwu2ioJFSiRTx3GcZmb8juJDQ7 bought $281 · You weren't unlucky, the pool was emptied. 14 minutes after your first buy, the coin's creator took $37,136 of liquidity out of the pool you were trading in, $22,688 more than it had put in. There was little left to sell into.
+TOOT         0 groups · 0 wallets · 0 group sells · 0 buyers then · 451 cr
+SOLANAI      1 groups · 17 wallets · 396 group sells · 1116 buyers then · 507 cr
+  PULLED            Eyx5vqdCt8LMnXKtMkFezccNtqSGj2HGXyrU6f4wvovV bought $181 · You weren't unlucky, the pool was emptied. 13 minutes after your first buy, the coin's creator took $38,870 of liquidity out of the pool you were trading in, $25,288 more than it had put in. There was little left to sell into.
+  PULLED            5ftXd8x5JB1sQbrheWhETXL8eY8ahsngDV3vt7UBXrS8 bought $180 · You weren't unlucky, the pool was emptied. 13 minutes after your first buy, the coin's creator took $38,870 of liquidity out of the pool you were trading in, $25,288 more than it had put in. There was little left to sell into.
+  PULLED            GXENabJytod2XBcSGcnd4n4sucoUYu5WLf7iXJbEjYVR bought $179 · You weren't unlucky, the pool was emptied. 13 minutes after your first buy, the coin's creator took $38,870 of liquidity out of the pool you were trading in, $25,288 more than it had put in. There was little left to sell into.
+LEONIDA      0 groups · 0 wallets · 0 group sells · 0 buyers then · 778 cr
+Lotus Cat    2 groups · 11 wallets · 24 group sells · 1909 buyers then · 820 cr
+  PULLED            58nx5UUCrfP3tQA8keY4hnxjUCAdE19NG8GoyVxoN8xk bought $778 · You weren't unlucky, the pool was emptied. 17 minutes after your first buy, the coin's creator took $41,662 of liquidity out of the pool you were trading in, $27,215 more than it had put in. There was little left to sell into.
+  PULLED            5ZryoyFTDMfUWL2VMkfSxSb2sXfw3umBxVW38idaLfSN bought $267 · You weren't unlucky, the pool was emptied. 12 minutes after your first buy, the coin's creator took $41,662 of liquidity out of the pool you were trading in, $27,215 more than it had put in. There was little left to sell into.
+  PULLED            4M26gkNTfgy5KiNDQYx7h4oNXoJh797eLcc4ZzBJhJUs bought $174 · You weren't unlucky, the pool was emptied. 2 minutes after your first buy, the coin's creator took $41,662 of liquidity out of the pool you were trading in, $27,215 more than it had put in. There was little left to sell into.
+Horsir       1 groups · 4 wallets · 0 group sells · 0 buyers then · 903 cr
+GC           1 groups · 13 wallets · 88 group sells · 1178 buyers then · 953 cr
+  PULLED            9nrBiYt24gD3cXkNtWPur2zgZ4DPLVM656n5FSNo6AXZ bought $207 · You weren't unlucky, the pool was emptied. 9 minutes after your first buy, the coin's creator took $24,123 of liquidity out of the pool you were trading in, $16,177 more than it had put in. There was little left to sell into.
+  PULLED            5f9dPh8ZvRcF3RHoGrqMnV2Yv1iiW9GPNtbAHrYAjUVh bought $131 · You weren't unlucky, the pool was emptied. 9 minutes after your first buy, the coin's creator took $24,123 of liquidity out of the pool you were trading in, $16,177 more than it had put in. There was little left to sell into.
+CM           2 groups · 10 wallets · 27 group sells · 2111 buyers then · 1084 cr
+  PULLED            EEwbzhHwC8JgtVrd3VdZFuprXfmASoUzYps7EMKvSWfF bought $389 · You weren't unlucky, the pool was emptied. 16 minutes after your first buy, the coin's creator took $41,130 of liquidity out of the pool you were trading in, $26,681 more than it had put in. There was little left to sell into.
+  PULLED            H3DKiAFqjKaZrAiNG1rxzNxWqwA9pYU6w6s4j3zV2boX bought $319 · You weren't unlucky, the pool was emptied. 12 minutes after your first buy, the coin's creator took $41,130 of liquidity out of the pool you were trading in, $26,681 more than it had put in. There was little left to sell into.
+  PULLED            9ZkHcAPSMsYzdRhCdMjVYXVWWR9ZdgZHv9oVUAeMtJWL bought $212 · You weren't unlucky, the pool was emptied. 18 minutes after your first buy, the coin's creator took $41,130 of liquidity out of the pool you were trading in, $26,681 more than it had put in. There was little left to sell into.
+Winterfest   0 groups · 0 wallets · 0 group sells · 0 buyers then · 1195 cr
+NOTF         1 groups · 8 wallets · 11 group sells · 98 buyers then · 1202 cr
+shrex        1 groups · 3 wallets · 7 group sells · 252 buyers then · 1214 cr
+  PULLED            2PiEQZhRAikqdJcQqvWTWVtJ7nBCfGeSGSXGT5pPxV6c bought $214 · You weren't unlucky, the pool was emptied. 63 seconds after your first buy, the coin's creator took $30,043 of liquidity out of the pool you were trading in, $16,461 more than it had put in. There was little left to sell into.
+  PULLED            BBojmvT2WjF4M1EYMAFErDoRMsPyGCyLVxJLzyboyF5o bought $92 · You weren't unlucky, the pool was emptied. 8 seconds after your first buy, the coin's creator took $30,043 of liquidity out of the pool you were trading in, $16,461 more than it had put in. There was little left to sell into.
+  PULLED            78sWg6aD5xmxZbGv9pZZbs6HQYmDvfXKYVuh2FVz5XiN bought $85 · You weren't unlucky, the pool was emptied. 1 seconds after your first buy, the coin's creator took $30,043 of liquidity out of the pool you were trading in, $16,461 more than it had put in. There was little left to sell into.
+BYD          1 groups · 2 wallets · 1 group sells · 319 buyers then · 1269 cr
+  PULLED            EbdXj7P1nipfgthd9ddy9sJxBgrjbYRyVtnHci4rUSRi bought $68 · You weren't unlucky, the pool was emptied. 5 seconds after your first buy, the coin's creator took $30,606 of liquidity out of the pool you were trading in, $16,157 more than it had put in. There was little left to sell into.
+  PULLED            DCK5NYBsikU2uNVdBMULUKpYivvULLFzKqxBTRfyvYu1 bought $58 · You weren't unlucky, the pool was emptied. 1 seconds after your first buy, the coin's creator took $30,606 of liquidity out of the pool you were trading in, $16,157 more than it had put in. There was little left to sell into.
+  PULLED            Gy59vLuCcECVGaej3Timt1Cc8NVicqDodDP9m2JotMj6 bought $51 · You weren't unlucky, the pool was emptied. 10 seconds after your first buy, the coin's creator took $30,606 of liquidity out of the pool you were trading in, $16,157 more than it had put in. There was little left to sell into.
+HOLD         1 groups · 16 wallets · 376 group sells · 2085 buyers then · 1381 cr
+XMAS         1 groups · 9 wallets · 124 group sells · 551 buyers then · 1400 cr
+  PULLED            9UhYbaxQeSMbftCuMS23eG4rx8oUqrnpYzVq5ZqXXBaZ bought $119 · You weren't unlucky, the pool was emptied. 2 minutes after your first buy, the coin's creator took $9,615 of liquidity out of the pool you were trading in, $5,642 more than it had put in. There was little left to sell into.
+  PULLED            EwfaoKVLbMLCmYdpFZyTpYAFZKVXKb6HexY6Nffru7qB bought $117 · You weren't unlucky, the pool was emptied. 2 minutes after your first buy, the coin's creator took $9,615 of liquidity out of the pool you were trading in, $5,642 more than it had put in. There was little left to sell into.
+  PULLED            MFnV31NMwPH9YtnSt5BahYUy4BDLdxazPwo9KNKXzY8 bought $80 · You weren't unlucky, the pool was emptied. 2 minutes after your first buy, the coin's creator took $9,615 of liquidity out of the pool you were trading in, $5,642 more than it had put in. There was little left to sell into.
+SOLANAI      0 groups · 0 wallets · 0 group sells · 0 buyers then · 1506 cr
+Winterfest   0 groups · 0 wallets · 0 group sells · 0 buyers then · 1524 cr
+Blue         1 groups · 6 wallets · 32 group sells · 570 buyers then · 1545 cr
+  PULLED            AzxtSRMCLja6Xc4kPTyUcF2BqaxNKgsk7PGXTrkS6tpv bought $145 · You weren't unlucky, the pool was emptied. 4 minutes after your first buy, the coin's creator took $29,785 of liquidity out of the pool you were trading in, $17,502 more than it had put in. There was little left to sell into.
+  PULLED            3vxueUufE73kV8kp9q1uDH7EtBDRoX2AGdzwYyfnqgy8 bought $132 · You weren't unlucky, the pool was emptied. 4 minutes after your first buy, the coin's creator took $29,785 of liquidity out of the pool you were trading in, $17,502 more than it had put in. There was little left to sell into.
+  PULLED            7pP5ikNvrbE9KsJny1VKXPswTk1CdzafJzd3zxPJR8K5 bought $124 · You weren't unlucky, the pool was emptied. 3 minutes after your first buy, the coin's creator took $29,785 of liquidity out of the pool you were trading in, $17,502 more than it had put in. There was little left to sell into.
+HOLD         1 groups · 13 wallets · 128 group sells · 2035 buyers then · 1659 cr
+  PULLED            ZahVJJ26JCpuXFX6nt2uvTSyJY6vCcavuQTeVy7p3D5 bought $121 · You weren't unlucky, the pool was emptied. 4 minutes after your first buy, the coin's creator took $20,910 of liquidity out of the pool you were trading in, $16,502 more than it had put in. There was little left to sell into.
+  PULLED            5VPx1TJg2kpdZHNQRzT2V5GjezJp32EXAoq1N1TyRvrb bought $116 · You weren't unlucky, the pool was emptied. 4 minutes after your first buy, the coin's creator took $20,910 of liquidity out of the pool you were trading in, $16,502 more than it had put in. There was little left to sell into.
+  PULLED            DQtCEapaxENcXYiaEbDUcJLyRmDx3hd1zKSXF6FSdQFG bought $84 · You weren't unlucky, the pool was emptied. 4 minutes after your first buy, the coin's creator took $20,910 of liquidity out of the pool you were trading in, $16,502 more than it had put in. There was little left to sell into.
+Winterfest   0 groups · 0 wallets · 0 group sells · 0 buyers then · 1850 cr
+Winterfest   1 groups · 2 wallets · 0 group sells · 0 buyers then · 1863 cr
+no EXIT found in 25 coins · 1863 credits
