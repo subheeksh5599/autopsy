@@ -2,7 +2,7 @@
 
 # AUTOPSY
 
-### Paste the meme coin you lost money on and your wallet. Autopsy tells you who took it, and links every transaction.
+### Who took your money on a meme coin? Paste the coin and your wallet: Autopsy names them, and links every transaction.
 
 ![Tests](https://img.shields.io/badge/tests-121%20passing-2ecc71)
 ![Coverage](https://img.shields.io/badge/coverage-92%25%20lines%2C%20gated%20in%20CI-2ecc71)
@@ -49,6 +49,16 @@ THE CHAIN     says it happened
 | On-chain confirmation | 65 of 65 pulls | `npm run verify`, output in `docs/proof/verify.txt` |
 | Put back afterwards? | 0 of 44 pulling wallets re-added | `docs/census/readd-check.json` |
 
+## Why this is hard
+
+A risk score says a coin *might* be dangerous. Autopsy answers a different question, after the fact, with names: **who was on the other side of your trades, and were they one person?** No single data source holds that answer:
+
+1. **The trades** say who sold while you bought, and who removed liquidity. They do not say who those wallets are.
+2. **The funding** says who set each wallet up. But CoinMarketCap drops a wallet's funding record once it sells out, so the evidence fades exactly when someone goes looking. Autopsy saves records while wallets still hold, and for a creator with none left it reads the first funder from the chain itself.
+3. **The chain** says it really happened. Every pull Autopsy names is read back from public RPC (signer, success, liquidity removed), independent of CoinMarketCap and of its own recordings: 65 of 65.
+
+Joining these takes rules that survive real data: a service that funds strangers for months is not one person, a launch-bundle tag on 102 wallets ties nobody, first-block snipers are strangers. Each rule came from a false positive in this project's own data, and each has a test. The output is never a number to trust; it is a sentence, the wallets, the reason each is in the group, and the transactions.
+
 ## The 20-second pitch
 
 You bought a coin and it went to zero. Was it you, or was it them?
@@ -61,6 +71,7 @@ That is a real case: ELON on BNB Chain, wallet `0x605c…9c84`. The pull it name
 
 ## Table of contents
 
+- [Why this is hard](#why-this-is-hard)
 - [The finding](#the-finding)
 - [See it in one command](#-see-it-in-one-command)
 - [No API key? It still runs live](#no-api-key-it-still-runs-live)
